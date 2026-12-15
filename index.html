@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control 5.° E</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1d4ed8">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--f:#fff;--t:#111;--b:#bbb;color-scheme:light}@media(prefers-color-scheme:dark){:root{--f:#171717;--t:#eee;--b:#555;color-scheme:dark}}
+body{font:15px system-ui,sans-serif;background:var(--f);color:var(--t);margin:8px}
+button,input,select{font:inherit;padding:7px;margin:2px}nav button.on{background:#1d4ed8;color:#fff}
+.w{overflow-x:auto}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--b);padding:3px;text-align:center}
+td:first-child{text-align:left;min-width:130px}.p{background:#16a34a;color:#fff}section{display:none}#msg{font-weight:bold;padding:6px}
+.q{display:inline-block;width:150px;margin:6px;text-align:center;background:#fff;color:#000;padding:6px;font-size:11px}
+video{width:100%;max-width:360px;display:none}
+@media print{nav,h3,#msg,.np{display:none!important}}
+</style></head><body>
+<h3>I.E. 82019 · 5.° E · Caja y asistencia</h3><button id="inst" class="np">⬇ Instalar app</button><nav></nav><div id="msg"></div>
+
+<section id="cob">
+<select id="mes"></select> <select id="medio"><option>Efectivo</option><option>Yape</option></select>
+<input id="op" placeholder="N.° de operación Yape">
+<p>Toca el botón para registrar. Para anular, toca dos veces. Yape solo con n.° de operación (verifícalo en la app).</p>
+<div class="w"><table id="tc"></table></div></section>
+
+<section id="sal"><input id="sm" type="number" step="0.1" placeholder="Monto S/"><select id="smes"></select><input id="sd" placeholder="Detalle y n.° de boleta"><button onclick="salida()">Registrar salida de copias</button><div class="w"><table id="ts"></table></div></section>
+
+<section id="asi">
+Hora de entrada <input id="hora" type="time"> Multa tardanza S/ <input id="mt" type="number" step="0.5" size="4"> Falta S/ <input id="mf" type="number" step="0.5" size="4"><br>
+<button onclick="camara()">Escanear con cámara</button><label> o foto del QR <input id="foto" type="file" accept="image/*" capture="environment"></label><br><video id="v" playsinline></video>
+<div><button onclick="cerrar(this)">Cerrar día: marcar faltas</button></div><div class="w"><table id="ta"></table></div></section>
+
+<section id="res"><div class="w"><table id="tr"></table></div><p>Los totales incluyen lo pagado por la estudiante trasladada (S/ 26.00, marzo y abril).</p><h4>Quiénes deben</h4><div class="w"><table id="tdb"></table></div><h4>Multas pendientes</h4><div class="w"><table id="tm"></table></div>
+<button onclick="respaldo()">Guardar copia de seguridad</button><label> Restaurar <input id="imp" type="file" accept=".json"></label></section>
+
+<section id="apo"><p>Cambia el nombre o parentesco y toca Guardar.</p><select id="ai"></select> <select id="ar"><option>Madre</option><option>Padre</option><option>Otro apoderado</option></select> <input id="an" size="32" placeholder="Apellidos y nombres"><button onclick="guardaApo()">Guardar apoderado</button>
+<h4>Retirar al estudiante elegido arriba</h4>Desde <select id="rm"></select> <button onclick="retira(this)">Retirar estudiante</button><div class="w"><table id="rl"></table></div>
+<h4>Agregar estudiante nuevo</h4><input id="ne" size="32" placeholder="Apellidos y nombres del estudiante"><input id="na" size="32" placeholder="Apellidos y nombres del apoderado"><select id="nr"><option>Madre</option><option>Padre</option><option>Otro apoderado</option></select> Ingresa en <select id="nm"></select> <button onclick="agrega()">Agregar estudiante</button><div class="w"><table id="tap"></table></div></section>
+<section id="qr"><button class="np" onclick="print()">Imprimir QR</button><div id="qs"></div></section>
+
+<script>
+let G;try{G=JSON.parse(localStorage.getItem("c5e-v2"))}catch(e){}
+const N=[...(G&&G.N||[])],P=[...(G&&G.P||[])];
+const ap=i=>(D.apo||{})[i]||{n:P[i][0],r:"Madre"};
+const quien=i=>`${esc(ap(i).n)}<br><small>${ap(i).r} · ${esc(N[i])}</small>`;
+const M="Mar Abr May Jun Jul Ago Set Oct Nov Dic".split(" "),$=id=>document.getElementById(id),f=x=>x.toFixed(2);
+const na=(i,m)=>(i==15&&m>1)||(i==29&&m<6)||(D?.nue?.[i-30]&&m<D.nue[i-30].m)||m>=(D?.ret?.[i]??99);
+const fuera=i=>i==15||(D.ret&&D.ret[i]!=null);
+function inicial(){return{pag:{},sal:[],asi:{},mul:[],cfg:{hora:"08:00",mt:1,mf:2}}}
+let D;try{D=JSON.parse(localStorage.getItem("c5e-v2"))}catch(e){}D=D||inicial();(D.nue||[]).forEach(x=>{N.push(x.e);P.push([x.a,x.a])});
+function save(){try{localStorage.setItem("c5e-v2",JSON.stringify(D))}catch(e){aviso("No se pudo guardar: abre el archivo en Chrome.")}pinta()}
+const aviso=t=>$("msg").textContent=t,hoy=()=>new Date().toLocaleDateString("sv");
+const esc=s=>String(s).replace(/</g,"&lt;");
+function doble(b){if(b.dataset.ok)return true;b.dataset.ok=1;const t=b.textContent;b.textContent="¿Seguro?";setTimeout(()=>{delete b.dataset.ok;b.textContent=t},2500);return false}
+function cobrar(b,i,k){const m=+$("mes").value,key=i+"-"+m+k;
+if(D.pag[key]){if(doble(b)){delete D.pag[key];save()}return}
+const via=$("medio").value,op=$("op").value.trim();
+if(via=="Yape"){if(!op)return aviso("Falta el n.° de operación de Yape.");if(Object.values(D.pag).some(p=>p.op==op&&p.i!=i))return aviso("Ese n.° de operación ya se usó con otro estudiante.")}
+D.pag[key]={via,op:via=="Yape"?op:"",i,f:new Date().toLocaleString("es-PE")};aviso("Cobro registrado: "+ap(i).n);save()}
+function salida(){const v=+$("sm").value,det=$("sd").value.trim();if(v<=0||!det)return aviso("Escribe monto y detalle.");D.sal.push({m:+$("smes").value,v,det});$("sm").value=$("sd").value="";save()}
+function borra(b,j){if(doble(b)){D.sal.splice(j,1);save()}}
+function marcar(i){if(fuera(i))return aviso("Ese estudiante está retirado.");const d=hoy(),a=D.asi[d]=D.asi[d]||{};if(a[i])return aviso(N[i]+" ya está marcado: "+a[i].h);
+const h=new Date().toTimeString().slice(0,8),t=h.slice(0,5)>D.cfg.hora;a[i]={h,e:t?"Tardanza":"Puntual"};
+if(t&&D.cfg.mt)D.mul.push({i,d,c:"Tardanza",v:D.cfg.mt});aviso(N[i]+" · "+h+" · "+a[i].e);save()}
+function cerrar(b){if(!doble(b))return;const d=hoy(),a=D.asi[d]=D.asi[d]||{};let n=0;
+N.forEach((_,i)=>{if(fuera(i)||a[i])return;a[i]={h:"—",e:"Falta"};if(D.cfg.mf)D.mul.push({i,d,c:"Falta",v:D.cfg.mf});n++});aviso(n+" faltas registradas.");save()}
+function mpag(b,j){if(doble(b)){D.mul[j].p=D.mul[j].p?0:hoy();save()}}
+function lee(src,w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0,w,h);
+if(!window.jsQR)return aviso("Se necesita internet para leer el QR.");const r=jsQR(x.getImageData(0,0,w,h).data,w,h),n=r&&r.data.match(/^5E-(\d+)$/);return n&&N[n[1]-1]?+n[1]-1:null}
+let on=false,ult="";
+async function camara(){const v=$("v");if(on){on=false;v.srcObject.getTracks().forEach(t=>t.stop());v.style.display="none";return}
+try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){return aviso("No se abrió la cámara. Usa «foto del QR».")}
+v.style.display="block";await v.play();on=true;(function loop(){if(!on)return;if(v.videoWidth){const i=lee(v,v.videoWidth,v.videoHeight);if(i!=null&&ult!=i){ult=i;marcar(i);setTimeout(()=>ult="",4000)}}setTimeout(loop,300)})()}
+$("foto").onchange=e=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/img.width),i=lee(img,img.width*k,img.height*k);i!=null?marcar(i):aviso("No se reconoció el QR.")};img.src=URL.createObjectURL(e.target.files[0]);e.target.value=""};
+function respaldo(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)]));a.download="respaldo_5E_"+hoy()+".json";a.click()}
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.pag||!d.sal)throw 0;d.N=d.N||D.N;d.P=d.P||D.P;if(!d.N)throw 0;localStorage.setItem("c5e-v2",JSON.stringify(d));location.reload()}catch(x){aviso("Archivo no válido.")}};
+function reinicia(b){if(doble(b)){const {apo,nue,ret}=D;D=inicial();Object.assign(D,{apo,nue,ret});save();aviso("Datos del Excel restaurados.")}}
+function deudas(){let T=0;const h=N.map((n,i)=>{let s=0,l=[];M.forEach((mn,m)=>{if(na(i,m))return;let x=(D.pag[i+"-"+m+"c"]?0:10)+(D.pag[i+"-"+m+"q"]?0:3);if(x){s+=x;l.push(mn)}});T+=s;return s?`<tr><td>${quien(i)}</td><td>${l.join(", ")}</td><td>${f(s)}</td></tr>`:""}).join("");$("tdb").innerHTML="<tr><th>Apoderado</th><th>Meses</th><th>S/</th></tr>"+h+`<tr><th>Total</th><th></th><th>${f(T)}</th></tr>`}
+function verApo(){if(!N.length)return;const i=+$("ai").value,a=ap(i);$("an").value=a.n;$("ar").value=a.r}
+function guardaApo(){const i=+$("ai").value,n=$("an").value.trim();if(!n)return aviso("Escribe el nombre del apoderado.");D.apo=D.apo||{};D.apo[i]={n,r:$("ar").value};aviso("Apoderado actualizado.");save()}
+$("ar").onchange=()=>{const r=$("ar").value,i=+$("ai").value;$("an").value=r=="Madre"?P[i][0]:r=="Padre"?P[i][1]:""};
+$("ai").onchange=verApo;
+function listas(){$("ai").innerHTML=N.map((n,i)=>fuera(i)?"":`<option value="${i}">${esc(n)}</option>`).join("");verApo();
+$("rl").innerHTML="<tr><th>Retirados</th><th>Desde</th><th></th></tr>"+Object.entries(D.ret||{}).map(([i,m])=>`<tr><td>${esc(N[i])}</td><td>${M[m]}</td><td><button onclick="reingresa(${i})">Reingresar</button></td></tr>`).join("");
+$("qs").innerHTML="";if(window.qrcode)N.forEach((n,i)=>{if(fuera(i))return;const q=qrcode(0,"M");q.addData("5E-"+(i+1));q.make();$("qs").insertAdjacentHTML("beforeend",`<div class="q">${q.createSvgTag({scalable:true})}<br>${esc(n)}</div>`)})}
+function retira(b){const i=+$("ai").value;if(!doble(b))return;D.ret=D.ret||{};D.ret[i]=+$("rm").value;save();listas();aviso(N[i]+" retirado. Sus pagos se conservan.")}
+function reingresa(i){delete D.ret[i];save();listas()}
+function agrega(){if(!N.length)return aviso("Primero restaura el archivo de datos.");const e=$("ne").value.trim(),a=$("na").value.trim(),m=+$("nm").value;if(!e||!a)return aviso("Escribe el estudiante y su apoderado.");
+D.nue=D.nue||[];D.nue.push({e,a,m});N.push(e);P.push([a,a]);D.apo=D.apo||{};D.apo[N.length-1]={n:a,r:$("nr").value};$("ne").value=$("na").value="";save();listas();aviso("Agregado: "+e)}
+function pinta(){$("tap").innerHTML="<tr><th>Estudiante</th><th>Apoderado</th></tr>"+N.map((n,i)=>fuera(i)?"":`<tr><td>${n}</td><td>${esc(ap(i).n)} (${ap(i).r})</td></tr>`).join("");deudas();const m=+$("mes").value;
+$("tc").innerHTML="<tr><th>Apoderado</th><th>Copias S/10</th><th>Quechua S/3</th></tr>"+N.map((n,i)=>i==15||(D.ret&&D.ret[i]!=null&&m>=D.ret[i])?"":"<tr><td>"+quien(i)+"</td>"+["c","q"].map(k=>{const p=D.pag[i+"-"+m+k];return na(i,m)&&!p?"<td>—</td>":`<td><button class="${p?"p":""}" onclick="cobrar(this,${i},'${k}')">${p?"✓ "+p.via:"Cobrar"}</button></td>`}).join("")+"</tr>").join("");
+$("ts").innerHTML="<tr><th>Detalle</th><th>Mes</th><th>S/</th><th></th></tr>"+M.map((mn,m)=>D.sal.map((x,j)=>x.m==m?`<tr><td>${esc(x.det)}</td><td>${mn}</td><td>${f(x.v)}</td><td><button onclick="borra(this,${j})">✕</button></td></tr>`:"").join("")||`<tr><td>Sin salidas registradas</td><td>${mn}</td><td>0.00</td><td></td></tr>`).join("")+`<tr><th>Total</th><th></th><th>${f(D.sal.reduce((t,x)=>t+x.v,0))}</th><th></th></tr>`;
+const a=D.asi[hoy()]||{};$("ta").innerHTML="<tr><th>Estudiante</th><th>Hora</th><th>Estado</th></tr>"+N.map((n,i)=>fuera(i)?"":`<tr><td>${n}</td><td>${a[i]?a[i].h:""}</td><td>${a[i]?a[i].e:`<button onclick="marcar(${i})">Marcar</button>`}</td></tr>`).join("");
+let ac=0,tq=0,ti=0,te=0;$("tr").innerHTML="<tr><th>Mes</th><th>Ingreso copias</th><th>Salidas</th><th>Saldo acumulado</th><th>Quechua</th></tr>"+M.map((mn,m)=>{let c=0,q=0;N.forEach((_,i)=>{if(D.pag[i+"-"+m+"c"])c+=10;if(D.pag[i+"-"+m+"q"])q+=3});const e=D.sal.filter(s=>s.m==m).reduce((t,s)=>t+s.v,0);ac+=c-e;tq+=q;ti+=c;te+=e;return`<tr><td>${mn}</td><td>${f(c)}</td><td>${f(e)}</td><td>${f(ac)}</td><td>${f(q)}</td></tr>`}).join("")+`<tr><th>Total</th><th>${f(ti)}</th><th>${f(te)}</th><th>${f(ac)}</th><th>${f(tq)}</th></tr>`;
+$("tm").innerHTML=D.mul.map((u,j)=>`<tr><td>${quien(u.i)}</td><td>${u.d}</td><td>${u.c}</td><td>${f(u.v)}</td><td><button class="${u.p?"p":""}" onclick="mpag(this,${j})">${u.p?"Pagada":"Cobrar"}</button></td></tr>`).join("")||"<tr><td>Sin multas</td></tr>"}
+["mes","smes","rm","nm"].forEach(id=>$(id).innerHTML=M.map((m,i)=>`<option value="${i}">${m}</option>`).join(""));
+$("rm").value=$("nm").value=$("mes").value=$("smes").value=Math.max(0,Math.min(9,new Date().getMonth()-2));$("mes").onchange=pinta;
+["hora","mt","mf"].forEach(k=>{$(k).value=D.cfg[k];$(k).onchange=()=>{D.cfg[k]=k=="hora"?$(k).value:+$(k).value;save()}});
+const T={cob:"Cobros",sal:"Salidas",asi:"Asistencia",res:"Resumen",qr:"QR",apo:"Estudiantes"};
+function ver(id){for(const k in T){$(k).style.display=k==id?"block":"none";$("b"+k).className=k==id?"on":""}}
+for(const k in T){const b=document.createElement("button");b.id="b"+k;b.textContent=T[k];b.onclick=()=>ver(k);document.querySelector("nav").append(b)}
+ver("cob");listas();pinta();
+if(!N.length){ver("res");aviso("Para empezar, toca Restaurar y elige el archivo datos_privados_5E.json.")}
+let pr;addEventListener("beforeinstallprompt",e=>{e.preventDefault();pr=e});
+$("inst").onclick=async()=>{if(pr){pr.prompt();await pr.userChoice;pr=null}else aviso("En Chrome: menú ⋮ → Instalar app. En iPhone (Safari): Compartir → Agregar a inicio.")};
+if(matchMedia("(display-mode: standalone)").matches)$("inst").style.display="none";
+addEventListener("appinstalled",()=>$("inst").style.display="none");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
