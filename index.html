@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control 5.° E</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1d4ed8">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Padres 6.° E 2027</title>
+<link rel="manifest" href="manifest.webmanifest?v=2027"><link rel="icon" href="icon-192.png?v=2027"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2027"><meta name="theme-color" content="#1d4ed8">
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -9,13 +9,21 @@ body{font:15px system-ui,sans-serif;background:var(--f);color:var(--t);margin:8p
 button,input,select{font:inherit;padding:7px;margin:2px}nav button.on{background:#1d4ed8;color:#fff}
 .w{overflow-x:auto}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--b);padding:3px;text-align:center}
 td:first-child{text-align:left;min-width:130px}.p{background:#16a34a;color:#fff}section{display:none}#msg{font-weight:bold;padding:6px}
+.big{display:block;width:100%;padding:34px 8px;margin:14px 0;font-size:22px;font-weight:bold;background:#1d4ed8;color:#fff;border:0;border-radius:12px}#rec .r{border:2px solid var(--t);border-radius:8px;padding:10px;margin:10px 0}
 .q{display:inline-block;width:150px;margin:6px;text-align:center;background:#fff;color:#000;padding:6px;font-size:11px}
 video{width:100%;max-width:360px;display:none}
 @media print{nav,h3,#msg,.np{display:none!important}}
 </style></head><body>
-<h3>I.E. 82019 · 5.° E · Caja y asistencia</h3><button id="inst" class="np">⬇ Instalar app</button><nav></nav><div id="msg"></div>
+<h3>I.E. 82019 · 6.° E · 2027</h3><button id="inst" class="np">⬇ Instalar app</button><button id="ini" class="np" onclick="ver('home')">🏠 Inicio</button><nav></nav><div id="msg"></div>
+
+<section id="home" class="np"><img src="icon-512.png" alt="Reunión de Padres de Familia, 6.° Grado E, 2027" style="display:block;width:70%;max-width:300px;margin:auto"><div id="llave" style="display:none"><p><b>Primera vez:</b> escribe tu clave para cargar la lista.</p><input id="kv" placeholder="xxxx-xxxx-xxxx" autocapitalize="off" autocomplete="off"><button onclick="abrir()">Cargar lista</button></div><button class="big" onclick="abre('pago')">💵 QR para PAGOS</button><button class="big" onclick="abre('asi')">✅ QR para ASISTENCIA</button><p style="text-align:center"><button onclick="ver('cob')">⚙ Administrar</button></p></section>
+<div id="esc" class="np"><button onclick="camara()">Escanear QR con cámara</button><label> o foto del QR <input id="foto" type="file" accept="image/*" capture="environment"></label><br><video id="v" playsinline></video></div>
+
+<section id="pago"><div class="np"><p>Monto de copias S/ <select id="vc"></select> Mes <select id="pm"></select><br>Pago con <select id="pmd"><option>Efectivo</option><option>Yape</option></select> <input id="pop" placeholder="N.° operación Yape"></p>
+<select id="ps" style="width:100%"></select></div><div id="rec"></div></section>
 
 <section id="cob">
+<p>Ver: <select id="cs" style="max-width:100%"></select></p>
 <select id="mes"></select> <select id="medio"><option>Efectivo</option><option>Yape</option></select>
 <input id="op" placeholder="N.° de operación Yape">
 <p>Toca el botón para registrar. Para anular, toca dos veces. Yape solo con n.° de operación (verifícalo en la app).</p>
@@ -25,10 +33,10 @@ video{width:100%;max-width:360px;display:none}
 
 <section id="asi">
 Hora de entrada <input id="hora" type="time"> Multa tardanza S/ <input id="mt" type="number" step="0.5" size="4"> Falta S/ <input id="mf" type="number" step="0.5" size="4"><br>
-<button onclick="camara()">Escanear con cámara</button><label> o foto del QR <input id="foto" type="file" accept="image/*" capture="environment"></label><br><video id="v" playsinline></video>
-<div><button onclick="cerrar(this)">Cerrar día: marcar faltas</button></div><div class="w"><table id="ta"></table></div></section>
+<p><b>Mamá (estudiante)</b><br><select id="sel" style="width:100%"></select><br><button onclick="marcar(+$('sel').value)">Marcar asistencia</button></p>
+<div><button onclick="cerrar(this)">Cerrar día: marcar faltas</button></div><p>Para enviar: toca <b>WhatsApp</b> (mensaje al número de la mamá) o <b>PDF</b> (elige el contacto).</p><div class="w"><table id="ta"></table></div></section>
 
-<section id="res"><div class="w"><table id="tr"></table></div><p>Los totales incluyen lo pagado por la estudiante trasladada (S/ 26.00, marzo y abril).</p><h4>Quiénes deben</h4><div class="w"><table id="tdb"></table></div><h4>Multas pendientes</h4><div class="w"><table id="tm"></table></div>
+<section id="res"><div class="w"><table id="tr"></table></div><p id="notat">Los totales incluyen lo pagado por la estudiante trasladada (S/ 26.00, marzo y abril).</p><h4>Quiénes deben</h4><div class="w"><table id="tdb"></table></div><h4>Multas pendientes</h4><div class="w"><table id="tm"></table></div>
 <button onclick="respaldo()">Guardar copia de seguridad</button><label> Restaurar <input id="imp" type="file" accept=".json"></label></section>
 
 <section id="apo"><p>Cambia el nombre o parentesco y toca Guardar.</p><select id="ai"></select> <select id="ar"><option>Madre</option><option>Padre</option><option>Otro apoderado</option></select> <input id="an" size="32" placeholder="Apellidos y nombres"><button onclick="guardaApo()">Guardar apoderado</button>
@@ -37,71 +45,101 @@ Hora de entrada <input id="hora" type="time"> Multa tardanza S/ <input id="mt" t
 <section id="qr"><button class="np" onclick="print()">Imprimir QR</button><div id="qs"></div></section>
 
 <script>
-let G;try{G=JSON.parse(localStorage.getItem("c5e-v2"))}catch(e){}
-const N=[...(G&&G.N||[])],P=[...(G&&G.P||[])];
+let G;try{G=JSON.parse(localStorage.getItem("c6e-2027"))}catch(e){}
+const EN=[],EP=[];
+const EMB=!(G&&G.N&&G.N.length),N=[...(EMB?EN:G.N)],P=[...(EMB?EP:G.P)];
 const ap=i=>(D.apo||{})[i]||{n:P[i][0],r:"Madre"};
 const quien=i=>`${esc(ap(i).n)}<br><small>${ap(i).r} · ${esc(N[i])}</small>`;
 const M="Mar Abr May Jun Jul Ago Set Oct Nov Dic".split(" "),$=id=>document.getElementById(id),f=x=>x.toFixed(2);
-const na=(i,m)=>(i==15&&m>1)||(i==29&&m<6)||(D?.nue?.[i-30]&&m<D.nue[i-30].m)||m>=(D?.ret?.[i]??99);
-const fuera=i=>i==15||(D.ret&&D.ret[i]!=null);
+const na=(i,m)=>(i===TR&&m>1)||(i===TA&&m<6)||(D?.nue?.[i-30]&&m<D.nue[i-30].m)||m>=(D?.ret?.[i]??99);
+const fuera=i=>i===TR||(D.ret&&D.ret[i]!=null);
 function inicial(){return{pag:{},sal:[],asi:{},mul:[],cfg:{hora:"08:00",mt:1,mf:2}}}
-let D;try{D=JSON.parse(localStorage.getItem("c5e-v2"))}catch(e){}D=D||inicial();(D.nue||[]).forEach(x=>{N.push(x.e);P.push([x.a,x.a])});
-function save(){try{localStorage.setItem("c5e-v2",JSON.stringify(D))}catch(e){aviso("No se pudo guardar: abre el archivo en Chrome.")}pinta()}
+let D;try{D=JSON.parse(localStorage.getItem("c6e-2027"))}catch(e){}D=D||inicial();if(EMB){D.N=EN;D.P=EP;D.emb=1}const TR=D.emb?-1:15,TA=D.emb?-1:29;(D.nue||[]).forEach(x=>{N.push(x.e);P.push([x.a,x.a])});
+function save(){try{localStorage.setItem("c6e-2027",JSON.stringify(D))}catch(e){aviso("No se pudo guardar: abre el archivo en Chrome.")}pinta()}
 const aviso=t=>$("msg").textContent=t,hoy=()=>new Date().toLocaleDateString("sv");
 const esc=s=>String(s).replace(/</g,"&lt;");
 function doble(b){if(b.dataset.ok)return true;b.dataset.ok=1;const t=b.textContent;b.textContent="¿Seguro?";setTimeout(()=>{delete b.dataset.ok;b.textContent=t},2500);return false}
-function cobrar(b,i,k){const m=+$("mes").value,key=i+"-"+m+k;
+function cobrar(b,i,k){const m=+$("mes").value,key=i+"-"+m+k,v=D.cfg.copia||10,c="";
 if(D.pag[key]){if(doble(b)){delete D.pag[key];save()}return}
 const via=$("medio").value,op=$("op").value.trim();
 if(via=="Yape"){if(!op)return aviso("Falta el n.° de operación de Yape.");if(Object.values(D.pag).some(p=>p.op==op&&p.i!=i))return aviso("Ese n.° de operación ya se usó con otro estudiante.")}
-D.pag[key]={via,op:via=="Yape"?op:"",i,f:new Date().toLocaleString("es-PE")};aviso("Cobro registrado: "+ap(i).n);save()}
+D.pag[key]={v,c,via,op:via=="Yape"?op:"",i,f:new Date().toLocaleString("es-PE")};aviso("Cobro registrado: "+ap(i).n);save()}
 function salida(){const v=+$("sm").value,det=$("sd").value.trim();if(v<=0||!det)return aviso("Escribe monto y detalle.");D.sal.push({m:+$("smes").value,v,det});$("sm").value=$("sd").value="";save()}
 function borra(b,j){if(doble(b)){D.sal.splice(j,1);save()}}
-function marcar(i){if(fuera(i))return aviso("Ese estudiante está retirado.");const d=hoy(),a=D.asi[d]=D.asi[d]||{};if(a[i])return aviso(N[i]+" ya está marcado: "+a[i].h);
+function marcar(i){if(fuera(i))return aviso("Ese estudiante está retirado.");const d=hoy(),a=D.asi[d]=D.asi[d]||{};if(a[i])return aviso(ap(i).n+" ("+N[i]+") ya está marcado: "+a[i].h);
 const h=new Date().toTimeString().slice(0,8),t=h.slice(0,5)>D.cfg.hora;a[i]={h,e:t?"Tardanza":"Puntual"};
-if(t&&D.cfg.mt)D.mul.push({i,d,c:"Tardanza",v:D.cfg.mt});aviso(N[i]+" · "+h+" · "+a[i].e);save()}
+if(t&&D.cfg.mt)D.mul.push({i,d,c:"Tardanza",v:D.cfg.mt});aviso(ap(i).n+" ("+N[i]+") · "+h+" · "+a[i].e);save()}
 function cerrar(b){if(!doble(b))return;const d=hoy(),a=D.asi[d]=D.asi[d]||{};let n=0;
 N.forEach((_,i)=>{if(fuera(i)||a[i])return;a[i]={h:"—",e:"Falta"};if(D.cfg.mf)D.mul.push({i,d,c:"Falta",v:D.cfg.mf});n++});aviso(n+" faltas registradas.");save()}
 function mpag(b,j){if(doble(b)){D.mul[j].p=D.mul[j].p?0:hoy();save()}}
 function lee(src,w,h){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(src,0,0,w,h);
-if(!window.jsQR)return aviso("Se necesita internet para leer el QR.");const r=jsQR(x.getImageData(0,0,w,h).data,w,h),n=r&&r.data.match(/^5E-(\d+)$/);return n&&N[n[1]-1]?+n[1]-1:null}
+if(!window.jsQR)return aviso("Se necesita internet para leer el QR.");const r=jsQR(x.getImageData(0,0,w,h).data,w,h),n=r&&r.data.match(/^5E-(P-)?(\d+)$/);return n&&N[n[2]-1]?{i:+n[2]-1,p:!!n[1]}:null}
+function usa(x){if(!x.p){if(cur!="asi")ver("asi");return marcar(x.i)}if(fuera(x.i))return aviso("Ese estudiante está retirado.");if(on)camara();ver("pago");$("ps").value=x.i;recibo()}
 let on=false,ult="";
 async function camara(){const v=$("v");if(on){on=false;v.srcObject.getTracks().forEach(t=>t.stop());v.style.display="none";return}
 try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){return aviso("No se abrió la cámara. Usa «foto del QR».")}
-v.style.display="block";await v.play();on=true;(function loop(){if(!on)return;if(v.videoWidth){const i=lee(v,v.videoWidth,v.videoHeight);if(i!=null&&ult!=i){ult=i;marcar(i);setTimeout(()=>ult="",4000)}}setTimeout(loop,300)})()}
-$("foto").onchange=e=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/img.width),i=lee(img,img.width*k,img.height*k);i!=null?marcar(i):aviso("No se reconoció el QR.")};img.src=URL.createObjectURL(e.target.files[0]);e.target.value=""};
-function respaldo(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)]));a.download="respaldo_5E_"+hoy()+".json";a.click()}
-$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.pag||!d.sal)throw 0;d.N=d.N||D.N;d.P=d.P||D.P;if(!d.N)throw 0;localStorage.setItem("c5e-v2",JSON.stringify(d));location.reload()}catch(x){aviso("Archivo no válido.")}};
+v.style.display="block";await v.play();on=true;(function loop(){if(!on)return;if(v.videoWidth){const i=lee(v,v.videoWidth,v.videoHeight);if(i&&ult!=i.i+"-"+i.p){ult=i.i+"-"+i.p;usa(i);setTimeout(()=>ult="",4000)}}setTimeout(loop,300)})()}
+$("foto").onchange=e=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1000/img.width),i=lee(img,img.width*k,img.height*k);i?usa(i):aviso("No se reconoció el QR.")};img.src=URL.createObjectURL(e.target.files[0]);e.target.value=""};
+function respaldo(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)]));a.download="respaldo_6E_"+hoy()+".json";a.click()}
+$("imp").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.pag||!d.sal)throw 0;d.N=d.N||D.N;d.P=d.P||D.P;if(!d.N)throw 0;localStorage.setItem("c6e-2027",JSON.stringify(d));location.reload()}catch(x){aviso("Archivo no válido.")}};
 function reinicia(b){if(doble(b)){const {apo,nue,ret}=D;D=inicial();Object.assign(D,{apo,nue,ret});save();aviso("Datos del Excel restaurados.")}}
-function deudas(){let T=0;const h=N.map((n,i)=>{let s=0,l=[];M.forEach((mn,m)=>{if(na(i,m))return;let x=(D.pag[i+"-"+m+"c"]?0:10)+(D.pag[i+"-"+m+"q"]?0:3);if(x){s+=x;l.push(mn)}});T+=s;return s?`<tr><td>${quien(i)}</td><td>${l.join(", ")}</td><td>${f(s)}</td></tr>`:""}).join("");$("tdb").innerHTML="<tr><th>Apoderado</th><th>Meses</th><th>S/</th></tr>"+h+`<tr><th>Total</th><th></th><th>${f(T)}</th></tr>`}
+function deudas(){let T=0;const h=N.map((n,i)=>{let s=0,l=[];M.forEach((mn,m)=>{if(na(i,m))return;let x=(D.pag[i+"-"+m+"c"]?0:D.cfg.copia||10);if(x){s+=x;l.push(mn)}});T+=s;return s?`<tr><td>${quien(i)}</td><td>${l.join(", ")}</td><td>${f(s)}</td></tr>`:""}).join("");$("tdb").innerHTML="<tr><th>Apoderado</th><th>Meses</th><th>S/</th></tr>"+h+`<tr><th>Total</th><th></th><th>${f(T)}</th></tr>`}
 function verApo(){if(!N.length)return;const i=+$("ai").value,a=ap(i);$("an").value=a.n;$("ar").value=a.r}
-function guardaApo(){const i=+$("ai").value,n=$("an").value.trim();if(!n)return aviso("Escribe el nombre del apoderado.");D.apo=D.apo||{};D.apo[i]={n,r:$("ar").value};aviso("Apoderado actualizado.");save()}
-$("ar").onchange=()=>{const r=$("ar").value,i=+$("ai").value;$("an").value=r=="Madre"?P[i][0]:r=="Padre"?P[i][1]:""};
+function guardaApo(){if(!N.length)return aviso("Primero restaura el archivo de datos.");const i=+$("ai").value,n=$("an").value.trim();if(!n)return aviso("Escribe el nombre del apoderado.");D.apo=D.apo||{};D.apo[i]={n,r:$("ar").value};setTimeout(listas);aviso("Apoderado actualizado.");save()}
+$("ar").onchange=()=>{if(!N.length)return aviso("Primero restaura el archivo de datos.");const r=$("ar").value,i=+$("ai").value;$("an").value=r=="Madre"?P[i][0]:r=="Padre"?P[i][1]:""};
 $("ai").onchange=verApo;
-function listas(){$("ai").innerHTML=N.map((n,i)=>fuera(i)?"":`<option value="${i}">${esc(n)}</option>`).join("");verApo();
+const TEL={};
+const CIF={"s": "NwQNySXMD0gtePEKKiA4zQ==", "i": "rXkQg71X8j2pgfCf", "d": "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"};
+const u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function descifra(clave){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(clave),"PBKDF2",false,["deriveKey"]);const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u8(CIF.s),iterations:600000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["decrypt"]);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(CIF.i)},k,u8(CIF.d))))}
+async function abrir(){aviso("Cargando…");try{const x=await descifra($("kv").value.trim().toLowerCase());localStorage.setItem("c6e-2027",JSON.stringify({...x,...D,N:x.N,P:x.P,tel:{...x.tel,...D.tel},emb:1}));location.reload()}catch(e){aviso("Clave incorrecta, o abre la página desde el enlace https en Chrome.")}}
+const fecha=d=>d.split("-").reverse().join("/");
+function tel(i){D.tel=D.tel||{};let t=D.tel[N[i]]||TEL[N[i]];if(!t){t=(prompt("Celular de "+ap(i).n+" (9 dígitos)")||"").replace(/\D/g,"");if(t.length!=9)return null;D.tel[N[i]]=t;save()}return t}
+function envia(i,txt){const t=tel(i);if(!t)return aviso("Falta el número de celular.");location.href="https://wa.me/51"+t+"?text="+encodeURIComponent(txt)}
+function hacePDF(L){const x=s=>String(s).replace(/[^\x20-\xff]/g,"-").replace(/[\\()]/g,"\\$&");let y=780,c="";L.forEach((l,k)=>{c+=`BT /F1 ${k?12:15} Tf 50 ${y} Td (${x(l)}) Tj ET\n`;y-=24});
+const o=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",`<</Length ${c.length}>>stream\n${c}endstream`];
+let p="%PDF-1.4\n",off=[];o.forEach((b,k)=>{off.push(p.length);p+=`${k+1} 0 obj\n${b}\nendobj\n`});const xr=p.length;p+="xref\n0 6\n0000000000 65535 f \n"+off.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;return Uint8Array.from(p,ch=>ch.charCodeAt(0))}
+async function comparte(L,nom){const file=new File([hacePDF(L)],nom+".pdf",{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();aviso("PDF descargado: adjúntalo en WhatsApp.")}
+function lineas(i){const d=hoy(),a=(D.asi[d]||{})[i];return["I.E. 82019 La Florida del Inca - 6.° E","INFORME DE ASISTENCIA","Madre/apoderado: "+ap(i).n,"Estudiante: "+N[i],"Fecha: "+fecha(d),"Hora: "+(a.e=="Falta"?"sin registro":a.h),"Estado: "+a.e.toUpperCase()]}
+function wa(i){envia(i,lineas(i).join("\n"))}
+function pdfAsi(i){comparte(lineas(i),"asistencia_"+(i+1)+"_"+hoy())}
+function datosRec(i,m){const p=D.pag[i+"-"+m+"c"];return["I.E. 82019 La Florida del Inca - 6.° E","RECIBO DE COPIAS N.° "+String(p.n).padStart(4,"0"),"Madre/apoderado: "+ap(i).n,"Estudiante: "+N[i],"Mes: "+M[m],"Monto: S/ "+f(p.v||10),"Pago: "+p.via+(p.op?" (op. "+p.op+")":""),"Fecha y hora: "+p.f]}
+function recibo(){const s=$("ps").value,m=+$("pm").value;if(s==="")return $("rec").innerHTML="";const i=+s,p=D.pag[i+"-"+m+"c"];
+if(p&&!p.n){D.nr=(D.nr||0)+1;p.n=D.nr;save()}
+$("rec").innerHTML=p?`<div class="r">${datosRec(i,m).map(esc).join("<br>")}</div><button onclick="envia(${i},datosRec(${i},${m}).join('\\n'))">WhatsApp</button><button onclick="comparte(datosRec(${i},${m}),'recibo_${p.n}')">PDF</button>`:`<div class="r">${esc(ap(i).n)}<br>${esc(N[i])}</div><button class="big" onclick="paga(${i})">Cobrar S/ ${D.cfg.copia||10} y generar recibo</button>`}
+function paga(i){const m=+$("pm").value,via=$("pmd").value,op=$("pop").value.trim();if(D.pag[i+"-"+m+"c"])return recibo();if(na(i,m))return aviso("No corresponde cobro en ese mes.");
+if(via=="Yape"){if(!op)return aviso("Falta el n.° de operación de Yape.");if(Object.values(D.pag).some(p=>p.op==op&&p.i!=i))return aviso("Ese n.° de operación ya se usó.")}
+D.pag[i+"-"+m+"c"]={v:D.cfg.copia||10,via,op:via=="Yape"?op:"",i,f:new Date().toLocaleString("es-PE")};$("pop").value="";save();recibo();aviso("Pago registrado.")}
+function listas(){$("ps").innerHTML='<option value="">Elegir sin QR…</option>'+N.map((n,i)=>fuera(i)?"":`<option value="${i}">${esc(ap(i).n)} (${esc(n)})</option>`).join("");
+$("cs").innerHTML='<option value="">Todos</option>'+N.map((n,i)=>fuera(i)?"":`<option value="${i}">${esc(ap(i).n)} (${esc(n)})</option>`).join("");
+$("sel").innerHTML=N.map((n,i)=>fuera(i)?"":`<option value="${i}">${esc(ap(i).n)} (${esc(n)})</option>`).join("");if(D.emb)$("notat").style.display="none";
+$("ai").innerHTML=N.map((n,i)=>fuera(i)?"":`<option value="${i}">${esc(ap(i).n)} (${esc(n)})</option>`).join("");verApo();
 $("rl").innerHTML="<tr><th>Retirados</th><th>Desde</th><th></th></tr>"+Object.entries(D.ret||{}).map(([i,m])=>`<tr><td>${esc(N[i])}</td><td>${M[m]}</td><td><button onclick="reingresa(${i})">Reingresar</button></td></tr>`).join("");
-$("qs").innerHTML="";if(window.qrcode)N.forEach((n,i)=>{if(fuera(i))return;const q=qrcode(0,"M");q.addData("5E-"+(i+1));q.make();$("qs").insertAdjacentHTML("beforeend",`<div class="q">${q.createSvgTag({scalable:true})}<br>${esc(n)}</div>`)})}
-function retira(b){const i=+$("ai").value;if(!doble(b))return;D.ret=D.ret||{};D.ret[i]=+$("rm").value;save();listas();aviso(N[i]+" retirado. Sus pagos se conservan.")}
+$("qs").innerHTML="";if(window.qrcode)N.forEach((n,i)=>{if(fuera(i))return;[["ASISTENCIA","5E-"],["PAGO","5E-P-"]].forEach(([t,c])=>{const q=qrcode(0,"M");q.addData(c+(i+1));q.make();$("qs").insertAdjacentHTML("beforeend",`<div class="q"><b>${t}</b>${q.createSvgTag({scalable:true})}<br>${esc(n)}</div>`)})})}
+function retira(b){if(!N.length)return aviso("Primero restaura el archivo de datos.");const i=+$("ai").value;if(!doble(b))return;D.ret=D.ret||{};D.ret[i]=+$("rm").value;save();listas();aviso(N[i]+" retirado. Sus pagos se conservan.")}
 function reingresa(i){delete D.ret[i];save();listas()}
 function agrega(){if(!N.length)return aviso("Primero restaura el archivo de datos.");const e=$("ne").value.trim(),a=$("na").value.trim(),m=+$("nm").value;if(!e||!a)return aviso("Escribe el estudiante y su apoderado.");
 D.nue=D.nue||[];D.nue.push({e,a,m});N.push(e);P.push([a,a]);D.apo=D.apo||{};D.apo[N.length-1]={n:a,r:$("nr").value};$("ne").value=$("na").value="";save();listas();aviso("Agregado: "+e)}
 function pinta(){$("tap").innerHTML="<tr><th>Estudiante</th><th>Apoderado</th></tr>"+N.map((n,i)=>fuera(i)?"":`<tr><td>${n}</td><td>${esc(ap(i).n)} (${ap(i).r})</td></tr>`).join("");deudas();const m=+$("mes").value;
-$("tc").innerHTML="<tr><th>Apoderado</th><th>Copias S/10</th><th>Quechua S/3</th></tr>"+N.map((n,i)=>i==15||(D.ret&&D.ret[i]!=null&&m>=D.ret[i])?"":"<tr><td>"+quien(i)+"</td>"+["c","q"].map(k=>{const p=D.pag[i+"-"+m+k];return na(i,m)&&!p?"<td>—</td>":`<td><button class="${p?"p":""}" onclick="cobrar(this,${i},'${k}')">${p?"✓ "+p.via:"Cobrar"}</button></td>`}).join("")+"</tr>").join("");
+$("tc").innerHTML="<tr><th>Apoderado</th><th>Copias</th></tr>"+N.map((n,i)=>($("cs").value!==""&&+$("cs").value!==i)||i===TR||(D.ret&&D.ret[i]!=null&&m>=D.ret[i])?"":"<tr><td>"+quien(i)+"</td>"+["c"].map(k=>{const p=D.pag[i+"-"+m+k];return na(i,m)&&!p?"<td>—</td>":`<td><button class="${p?"p":""}" onclick="cobrar(this,${i},'${k}')">${p?"✓ "+p.via+" S/"+(p.v||(k=="c"?10:3))+(p.c?"<br>"+esc(p.c):""):"Cobrar"}</button></td>`}).join("")+"</tr>").join("");
 $("ts").innerHTML="<tr><th>Detalle</th><th>Mes</th><th>S/</th><th></th></tr>"+M.map((mn,m)=>D.sal.map((x,j)=>x.m==m?`<tr><td>${esc(x.det)}</td><td>${mn}</td><td>${f(x.v)}</td><td><button onclick="borra(this,${j})">✕</button></td></tr>`:"").join("")||`<tr><td>Sin salidas registradas</td><td>${mn}</td><td>0.00</td><td></td></tr>`).join("")+`<tr><th>Total</th><th></th><th>${f(D.sal.reduce((t,x)=>t+x.v,0))}</th><th></th></tr>`;
-const a=D.asi[hoy()]||{};$("ta").innerHTML="<tr><th>Estudiante</th><th>Hora</th><th>Estado</th></tr>"+N.map((n,i)=>fuera(i)?"":`<tr><td>${n}</td><td>${a[i]?a[i].h:""}</td><td>${a[i]?a[i].e:`<button onclick="marcar(${i})">Marcar</button>`}</td></tr>`).join("");
-let ac=0,tq=0,ti=0,te=0;$("tr").innerHTML="<tr><th>Mes</th><th>Ingreso copias</th><th>Salidas</th><th>Saldo acumulado</th><th>Quechua</th></tr>"+M.map((mn,m)=>{let c=0,q=0;N.forEach((_,i)=>{if(D.pag[i+"-"+m+"c"])c+=10;if(D.pag[i+"-"+m+"q"])q+=3});const e=D.sal.filter(s=>s.m==m).reduce((t,s)=>t+s.v,0);ac+=c-e;tq+=q;ti+=c;te+=e;return`<tr><td>${mn}</td><td>${f(c)}</td><td>${f(e)}</td><td>${f(ac)}</td><td>${f(q)}</td></tr>`}).join("")+`<tr><th>Total</th><th>${f(ti)}</th><th>${f(te)}</th><th>${f(ac)}</th><th>${f(tq)}</th></tr>`;
+const a=D.asi[hoy()]||{};$("ta").innerHTML="<tr><th>Mamá / estudiante</th><th>Hora</th><th>Estado</th><th>Enviar</th></tr>"+N.map((n,i)=>fuera(i)?"":`<tr><td>${quien(i)}</td><td>${a[i]?a[i].h:""}</td><td>${a[i]?a[i].e:`<button onclick="marcar(${i})">Marcar</button>`}</td><td>${a[i]?`<button onclick="wa(${i})">WhatsApp</button><button onclick="pdfAsi(${i})">PDF</button>`:""}</td></tr>`).join("");
+let ac=0,tq=0,ti=0,te=0;$("tr").innerHTML="<tr><th>Mes</th><th>Ingreso copias</th><th>Salidas</th><th>Saldo acumulado</th></tr>"+M.map((mn,m)=>{let c=0,q=0;N.forEach((_,i)=>{const x=D.pag[i+"-"+m+"c"],y=D.pag[i+"-"+m+"q"];if(x)c+=x.v||10;if(y)q+=y.v||3});const e=D.sal.filter(s=>s.m==m).reduce((t,s)=>t+s.v,0);ac+=c-e;tq+=q;ti+=c;te+=e;return`<tr><td>${mn}</td><td>${f(c)}</td><td>${f(e)}</td><td>${f(ac)}</td></tr>`}).join("")+`<tr><th>Total</th><th>${f(ti)}</th><th>${f(te)}</th><th>${f(ac)}</th></tr>`;
 $("tm").innerHTML=D.mul.map((u,j)=>`<tr><td>${quien(u.i)}</td><td>${u.d}</td><td>${u.c}</td><td>${f(u.v)}</td><td><button class="${u.p?"p":""}" onclick="mpag(this,${j})">${u.p?"Pagada":"Cobrar"}</button></td></tr>`).join("")||"<tr><td>Sin multas</td></tr>"}
-["mes","smes","rm","nm"].forEach(id=>$(id).innerHTML=M.map((m,i)=>`<option value="${i}">${m}</option>`).join(""));
-$("rm").value=$("nm").value=$("mes").value=$("smes").value=Math.max(0,Math.min(9,new Date().getMonth()-2));$("mes").onchange=pinta;
+["mes","smes","rm","nm","pm"].forEach(id=>$(id).innerHTML=M.map((m,i)=>`<option value="${i}">${m}</option>`).join(""));
+$("rm").value=$("nm").value=$("mes").value=$("smes").value=Math.max(0,Math.min(9,new Date().getMonth()-2));$("pm").value=$("mes").value;$("mes").onchange=$("cs").onchange=pinta;$("ps").onchange=$("pm").onchange=recibo;
+["vc"].forEach(id=>$(id).innerHTML=[10,11,12,13,14,15,16,17,18,19,20].map(x=>`<option>${x}</option>`).join(""));$("vc").value=D.cfg.copia||10;
+$("vc").onchange=()=>{D.cfg.copia=+$("vc").value;save();recibo()};
 ["hora","mt","mf"].forEach(k=>{$(k).value=D.cfg[k];$(k).onchange=()=>{D.cfg[k]=k=="hora"?$(k).value:+$(k).value;save()}});
 const T={cob:"Cobros",sal:"Salidas",asi:"Asistencia",res:"Resumen",qr:"QR",apo:"Estudiantes"};
-function ver(id){for(const k in T){$(k).style.display=k==id?"block":"none";$("b"+k).className=k==id?"on":""}}
+let cur="home";function ver(id){cur=id;aviso("");$("esc").style.display=id=="pago"||id=="asi"?"block":"none";$("ini").style.display=id=="home"?"none":"";document.querySelector("nav").style.display=["home","pago","asi"].includes(id)?"none":"";$("home").style.display=id=="home"?"block":"none";$("pago").style.display=id=="pago"?"block":"none";for(const k in T){$(k).style.display=k==id?"block":"none";$("b"+k).className=k==id?"on":""}if(id=="home"&&on)camara()}
+function abre(id){ver(id);if(!on)camara()}
 for(const k in T){const b=document.createElement("button");b.id="b"+k;b.textContent=T[k];b.onclick=()=>ver(k);document.querySelector("nav").append(b)}
-ver("cob");listas();pinta();
-if(!N.length){ver("res");aviso("Para empezar, toca Restaurar y elige el archivo datos_privados_5E.json.")}
+ver("home");listas();pinta();
+if(!N.length){$("llave").style.display="block";aviso("Escribe tu clave para cargar la lista.")}
 let pr;addEventListener("beforeinstallprompt",e=>{e.preventDefault();pr=e});
 $("inst").onclick=async()=>{if(pr){pr.prompt();await pr.userChoice;pr=null}else aviso("En Chrome: menú ⋮ → Instalar app. En iPhone (Safari): Compartir → Agregar a inicio.")};
 if(matchMedia("(display-mode: standalone)").matches)$("inst").style.display="none";
 addEventListener("appinstalled",()=>$("inst").style.display="none");
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
 </script></body></html>
