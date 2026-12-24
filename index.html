@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aula 6.° E 2027</title>
+<link rel="manifest" href="manifest.webmanifest?v=4"><link rel="icon" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="theme-color" content="#1d4ed8">
+<style>
+:root{--f:#fff;--t:#111;--b:#bbb;color-scheme:light}@media(prefers-color-scheme:dark){:root{--f:#171717;--t:#eee;--b:#555;color-scheme:dark}}
+body{font:15px system-ui,sans-serif;background:var(--f);color:var(--t);margin:8px}
+button,input,select,textarea{font:inherit;padding:7px;margin:2px;max-width:100%}button.on{background:#1d4ed8;color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--b);padding:4px;vertical-align:top}
+.big{display:block;width:100%;padding:30px 8px;margin:14px 0;font-size:21px;font-weight:bold;background:#1d4ed8;color:#fff;border:0;border-radius:12px}
+.r{border:2px solid var(--t);border-radius:8px;padding:10px;margin:8px 0}#msg{font-weight:bold;padding:6px}video{width:100%;max-width:360px;display:none}
+#ov{display:none;position:fixed;inset:0;background:var(--f);overflow:auto;padding:8px;z-index:9}
+</style></head><body>
+<h3>I.E. 82019 · 6.° E · 2027 <small>v4</small></h3><div id="off">⏳ Preparando para usar sin internet…</div><button id="ini" onclick="ver('home')">🏠 Inicio</button><button id="inst" style="display:none">⬇ Instalar app</button>
+<nav id="nav"></nav><div id="msg" aria-live="polite"></div>
+<div id="esc"><button onclick="camara()">Cámara QR</button> <label>o foto del QR <input id="foto" type="file" accept="image/*" capture="environment"></label><video id="v" playsinline></video></div>
+<main id="m"></main><div id="ov"><button onclick="$('ov').style.display='none'">Cerrar</button><div id="ovc"></div></div>
+<script>
+const CIF={"s": "NwQNySXMD0gtePEKKiA4zQ==", "i": "rXkQg71X8j2pgfCf", "d": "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"};
+const KEY="aula6e-v3",M=["Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"],CAB="I.E. 82019 La Florida del Inca - 6.° E";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const norm=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const dos=n=>String(n).padStart(2,"0");
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+dos(d.getMonth()+1)+"-"+dos(d.getDate())};
+const fecha=d=>d.split("-").reverse().join("/");
+const ahora=()=>new Date().toLocaleString("es-PE");
+const mesDe=d=>{const[y,m]=d.split("-").map(Number);return y<2027?0:y>2027?9:Math.max(0,Math.min(9,m-3))};
+const nuevoD=()=>({v:3,al:[],asi:{},mul:[],pag:{},sal:[],nr:0,cfg:{hora:"08:00",copia:10,tar:null,fal:null}});
+let D=nuevoD();try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.v===3)D=g}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){aviso("No se pudo guardar. Haz una copia de seguridad.")}};
+const aviso=t=>{$("msg").textContent=t};
+const al=id=>D.al.find(a=>a.id===+id);
+const activo=(a,m)=>m>=a.desde&&(a.ret==null||m<a.ret);
+const hoyActivo=a=>activo(a,new Date().getFullYear()<2027?a.desde:mesDe(hoy()));
+const orden=l=>[...l].sort((a,b)=>a.n.localeCompare(b.n,"es"));
+const vivos=()=>orden(D.al.filter(a=>activo(a,Math.max(mesDe(hoy()),a.desde))));
+const madre=a=>a.ap||"(sin apoderado)";
+const quien=a=>`<b>${esc(madre(a))}</b><br><small>${esc(a.r)} · ${esc(a.n)}</small>`;
+const opc=(l,s)=>l.map(([v,t])=>`<option value="${v}"${String(v)===String(s)?" selected":""}>${esc(t)}</option>`).join("");
+const rango=(a,b)=>Array.from({length:b-a+1},(_,i)=>[a+i,"S/ "+(a+i)]);
+const meses=s=>opc(M.map((m,i)=>[i,m]),s);
+const soles=x=>x==null?"por definir":"S/ "+x.toFixed(2);
+function doble(b,f){if(b.dataset.ok)return f();const t=b.textContent;b.dataset.ok=1;b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{delete b.dataset.ok;b.textContent=t},3500)}
+
+/* clave */
+const u8=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function descifra(clave){const k0=await crypto.subtle.importKey("raw",new TextEncoder().encode(clave),"PBKDF2",false,["deriveKey"]);const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u8(CIF.s),iterations:600000,hash:"SHA-256"},k0,{name:"AES-GCM",length:256},false,["decrypt"]);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(CIF.i)},k,u8(CIF.d))))}
+function carga(x){D.al=x.N.map((n,i)=>({id:i+1,n,ap:x.P[i][0]||x.P[i][1]||"",r:x.P[i][0]?"Madre":"Padre",tel:x.tel[n]||"",desde:0,ret:null}));save()}
+async function abrir(){aviso("Cargando…");let x;try{x=await descifra($("kv").value.trim().toLowerCase())}catch(e){return aviso("Clave incorrecta, o abre la app desde el enlace https en Chrome.")}carga(x);ver("home");aviso("Lista cargada: "+D.al.length+" estudiantes.")}
+
+/* PDF */
+const tx=s=>String(s).replace(/[^\x20-\xff]/g,"-").replace(/[\\()]/g,"\\$&");
+function pdfDe(pags){const o=["<</Type/Catalog/Pages 2 0 R>>","","<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"],k=[];
+pags.forEach(c=>{const n=o.length+1;k.push(n+" 0 R");o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents ${n+1} 0 R>>`,`<</Length ${c.length}>>stream\n${c}endstream`)});
+o[1]=`<</Type/Pages/Kids[${k.join(" ")}]/Count ${k.length}>>`;let p="%PDF-1.4\n";const off=[];o.forEach((b,i)=>{off.push(p.length);p+=`${i+1} 0 obj\n${b}\nendobj\n`});const x=p.length;p+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;return Uint8Array.from(p,c=>c.charCodeAt(0))}
+const texto=(x,y,t,s)=>`BT /F1 ${s} Tf ${x} ${y} Td (${tx(t)}) Tj ET\n`;
+async function entrega(file){if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();aviso("Archivo descargado: "+file.name)}
+const comparte=(L,nom)=>entrega(new File([pdfDe([L.map((l,i)=>texto(50,780-i*24,l,i?12:14)).join("")])],nom+".pdf",{type:"application/pdf"}));
+function wa(id,L){const a=al(id);let t=String(a.tel||"").replace(/\D/g,"");if(t.length!==9){t=(prompt("Celular de "+madre(a)+" (9 dígitos)")||"").replace(/\D/g,"");if(t.length!==9)return aviso("Falta el número de celular.");a.tel=t;save()}location.href="whatsapp://send?phone=51"+t+"&text="+encodeURIComponent(L.join("\n"))}
+
+/* recibos y avisos */
+let docs={};
+function doc(clave,id,L,nom){docs[clave]={id,L,nom};return `<button onclick="enviaW('${clave}')">WhatsApp</button><button onclick="enviaP('${clave}')">PDF</button>`}
+const enviaW=c=>wa(docs[c].id,docs[c].L),enviaP=c=>comparte(docs[c].L,docs[c].nom);
+function recibo(a,concepto,monto,p,extra){return[CAB,"RECIBO N.° "+String(p.n).padStart(4,"0"),"Concepto: "+concepto,a.r+": "+madre(a),"Estudiante: "+a.n,...extra,"Monto: S/ "+monto.toFixed(2),"Pago: "+p.via+(p.op?" (op. "+p.op+")":""),"Fecha y hora del pago: "+p.f]}
+const recCopia=(a,m)=>{const p=D.pag[a.id+"-"+m];return recibo(a,"Copias",p.v,p,["Mes: "+M[m]+" 2027"])};
+const recMulta=x=>recibo(al(x.sid),"Multa por "+x.tipo.toLowerCase(),x.monto,x.pag,["Fecha de la "+x.tipo.toLowerCase()+": "+fecha(x.fecha)]);
+function nuevoPago(){const via=$("via").value,op=$("op").value.trim();if(via==="Yape"){if(!op){aviso("Falta el n.° de operación de Yape.");return null}if([...Object.values(D.pag),...D.mul.map(x=>x.pag)].some(p=>p&&p.op===op)){aviso("Ese n.° de operación ya se usó.");return null}}return{n:++D.nr,f:ahora(),via,op:via==="Yape"?op:""}}
+const formaPago=()=>`<p>Pago con <select id="via"><option>Efectivo</option><option>Yape</option></select> <input id="op" placeholder="N.° operación Yape"></p>`;
+
+/* pantallas */
+let cur="home",sel="",mesSel=mesDe(hoy());
+const T={cob:"Cobros",asi:"Asistencia",mul:"Multas",mon:"Montos",est:"Estudiantes",qr:"QR",res:"Resumen"};
+function ver(id,s){cur=id;sel=s==null?"":s;aviso("");$("ov").style.display="none";if(!["pago","asi"].includes(id)&&on)camara();
+$("esc").style.display=id==="pago"||id==="asi"?"block":"none";$("ini").style.display=id==="home"?"none":"";
+$("nav").innerHTML=T[id]&&id!=="asi"?Object.entries(T).map(([k,t])=>`<button class="${k===id?"on":""}" onclick="ver('${k}')">${t}</button>`).join(""):"";pinta()}
+function abre(id){if(!D.al.length)return aviso("Primero carga la lista con tu clave.");ver(id);if(!on)camara()}
+function pinta(){docs={};const via=$("via")?.value,op=$("op")?.value;$("m").innerHTML=V[cur]();if(via&&$("via")){$("via").value=via;$("op").value=op}}
+const elegir=()=>`<select id="sel" style="width:100%" onchange="sel=this.value;pinta()"><option value="">Elegir sin QR…</option>${opc(vivos().map(a=>[a.id,madre(a)+" ("+a.n+")"]),sel)}</select>`;
+const mesCtl=()=>`Mes <select onchange="mesSel=+this.value;pinta()">${meses(mesSel)}</select>`;
+function cajaCopia(a){const p=D.pag[a.id+"-"+mesSel];if(p)return`<div class="r">${recCopia(a,mesSel).map(esc).join("<br>")}</div>${doc("c"+a.id,a.id,recCopia(a,mesSel),"recibo_"+p.n)} <button onclick="anulaCopia(this,${a.id})">Anular</button>`;
+return activo(a,mesSel)?`<button class="big" onclick="cobraCopia(${a.id})">Cobrar copias S/ ${D.cfg.copia}</button>`:"<p>No participa en ese mes.</p>"}
+const filaMulta=x=>`<div class="r">${fecha(x.fecha)} · <b>${x.tipo}</b> · ${soles(x.monto)}<br>${x.pag?"Pagada<br>"+doc("m"+x.id,x.sid,recMulta(x),"recibo_"+x.pag.n)+` <button onclick="anulaMulta(this,${x.id})">Anular pago</button>`:x.monto==null?"<small>Fija el monto en Montos.</small>":`<button class="p" onclick="cobraMulta(${x.id})">Cobrar ${soles(x.monto)}</button>`}</div>`;
+const V={
+home:()=>`<img src="icon-512.png" alt="Reunión de Padres de Familia, 6.° Grado E, 2027" style="display:block;width:60%;max-width:280px;margin:auto">${D.al.length?"":`<p><b>Primera vez:</b> escribe tu clave.</p><input id="kv" placeholder="xxxx-xxxx-xxxx" autocapitalize="off" autocomplete="off"><button onclick="abrir()">Cargar lista</button>`}<button class="big" onclick="abre('pago')">💵 QR para PAGOS</button><button class="big" onclick="abre('asi')">✅ QR para ASISTENCIA</button><p style="text-align:center"><button onclick="ver('cob')">⚙ Administrar</button></p>`,
+pago:()=>{const a=sel&&al(sel);return`${elegir()}<p>${mesCtl()}</p>${formaPago()}${a?`<div class="r">${quien(a)}</div><h4>Copias</h4>${cajaCopia(a)}<h4>Multas</h4>${D.mul.filter(x=>x.sid===a.id).map(filaMulta).join("")||"<p>Sin multas.</p>"}`:""}`},
+cob:()=>`<p>${mesCtl()} · Copias S/ ${D.cfg.copia}</p><table><tr><th>Madre / estudiante</th><th>Copias</th></tr>${vivos().filter(a=>activo(a,mesSel)).map(a=>{const p=D.pag[a.id+"-"+mesSel];return`<tr><td>${quien(a)}<br><button onclick="verQR(${a.id},1)">QR de pago</button></td><td><button class="${p?"p":""}" onclick="ver('pago',${a.id})">${p?"✓ S/ "+p.v+" · Recibo":"Cobrar"}</button></td></tr>`}).join("")}</table>`,
+asi:()=>{const d=hoy(),r=D.asi[d]||{};return`${elegir().replace('pinta()','marcar(this.value)')}<p><button onclick="doble(this,cerrar)">Cerrar día: marcar faltas</button></p><p><b>${fecha(d)}</b> · entrada ${esc(D.cfg.hora)}</p><table><tr><th>Madre / estudiante</th><th>Registro</th></tr>${vivos().map(a=>{const x=r[a.id];let h=`<button onclick="marcar(${a.id})">Marcar</button>`;if(x){const mu=D.mul.find(y=>y.sid===a.id&&y.fecha===d);const L=[CAB,"INFORME DE ASISTENCIA",a.r+": "+madre(a),"Estudiante: "+a.n,"Fecha: "+fecha(d),"Hora: "+(x.h||"sin registro"),"Estado: "+x.e.toUpperCase(),...(mu?["Multa: "+soles(mu.monto)]:[])];h=`<b>${x.e}</b> ${x.h||""}${mu?"<br>"+soles(mu.monto):""}<br>${doc("a"+a.id,a.id,L,"asistencia_"+a.id+"_"+d)}<button onclick="borra(this,${a.id})">Borrar</button>`}return`<tr><td>${quien(a)}<br><button onclick="verQR(${a.id},0)">QR de asistencia</button></td><td>${h}</td></tr>`}).join("")}</table>`},
+mul:()=>{const ids=orden(D.al).filter(a=>D.mul.some(x=>x.sid===a.id));return formaPago()+(ids.map(a=>`<p>${quien(a)}</p>${D.mul.filter(x=>x.sid===a.id).map(filaMulta).join("")}`).join("")||"<p>Sin multas.</p>")},
+mon:()=>{const s=(k,t,a,b)=>`<p>${t}<br><select onchange="monto('${k}',this.value)">${D.cfg[k]==null?'<option value="">por definir</option>':""}${opc(rango(a,b),D.cfg[k])}</select></p>`;return s("copia","Aportación por copias",10,20)+s("tar","Multa por tardanza",10,30)+s("fal","Multa por falta",10,30)+`<p>Hora de entrada<br><input type="time" value="${D.cfg.hora}" onchange="if(this.value){D.cfg.hora=this.value;save()}"></p><p>Los montos ya asignados o pagados no cambian.</p>`},
+est:()=>{const a=sel&&al(sel);return`<div class="r"><b>Subir nómina (PDF)</b><br><input type="file" accept=".pdf" onchange="subeNomina(this)"><br><b>Subir padres de familia (Excel o PDF)</b><br><input type="file" accept=".xlsx,.csv,.pdf" onchange="subePadres(this)"></div>
+<select style="width:100%" onchange="sel=this.value;pinta()"><option value="">➕ Estudiante nuevo</option>${opc(orden(D.al).map(x=>[x.id,x.n+(x.ret!=null?" (retirado)":"")]),sel)}</select>
+<div class="r"><input id="en" placeholder="APELLIDOS, Nombres" value="${esc(a?a.n:"")}" style="width:95%"><input id="ea" placeholder="Nombre de la madre o apoderado" value="${esc(a?a.ap:"")}" style="width:95%"><select id="er">${opc([["Madre","Madre"],["Padre","Padre"],["Apoderado","Apoderado"]],a?a.r:"Madre")}</select> <input id="et" type="tel" placeholder="Celular" value="${esc(a?a.tel:"")}"><br>Ingresa en <select id="ed">${meses(a?a.desde:mesSel)}</select> <button onclick="guardaEst()">Guardar</button>
+${a?a.ret==null?`<br>Retirar desde <select id="rm">${meses(mesDe(hoy()))}</select><button onclick="doble(this,()=>retira(${a.id}))">Retirar</button>`:`<br>Retirado desde ${M[a.ret]} <button onclick="al(${a.id}).ret=null;save();pinta()">Reingresar</button>`:""}</div>
+<table><tr><th>Estudiante / apoderado</th><th>QR</th></tr>${vivos().map(x=>`<tr><td><b>${esc(x.n)}</b><br>${esc(x.r)}: ${esc(madre(x))}<br>${x.tel?esc(x.tel):"⚠ sin celular"}</td><td><button onclick="verQR(${x.id},1)">Pago</button><button onclick="verQR(${x.id},0)">Asistencia</button></td></tr>`).join("")}</table>`},
+qr:()=>`<p>${vivos().length} familias, 2 QR cada una.</p><button class="big" onclick="todosQR()">⬇ Descargar todos los QR (PDF)</button>`,
+res:()=>{const P=Object.entries(D.pag),mp=D.mul.filter(x=>x.pag),cop=P.reduce((s,[,p])=>s+p.v,0),mu=mp.reduce((s,x)=>s+x.monto,0),sal=D.sal.reduce((s,x)=>s+x.m,0),hasta=mesDe(hoy());
+const deb=vivos().map(a=>{let n=0;for(let m=a.desde;m<=hasta;m++)if(activo(a,m)&&!D.pag[a.id+"-"+m])n++;const f=D.mul.filter(x=>x.sid===a.id&&!x.pag).reduce((s,x)=>s+(x.monto||0),0);return{a,t:n*D.cfg.copia+f,n,f}}).filter(x=>x.t&&new Date().getFullYear()>=2027);
+return`<p>Copias cobradas: <b>${soles(cop)}</b><br>Salidas de copias: <b>${soles(sal)}</b><br>Saldo de copias: <b>${soles(cop-sal)}</b><br>Multas cobradas: <b>${soles(mu)}</b></p>
+<h4>Salida de copias</h4><input id="sm" type="number" min="0" step="0.1" placeholder="Monto"><input id="sd" placeholder="Detalle"><button onclick="salida()">Registrar</button>${D.sal.map((x,i)=>`<div>${x.f} · ${esc(x.d)} · ${soles(x.m)} <button onclick="doble(this,()=>{D.sal.splice(${i},1);save();pinta()})">✕</button></div>`).join("")}
+<h4>Quiénes deben</h4>${deb.map(x=>`<div class="r">${quien(x.a)}<br>${x.n?x.n+" mes(es) de copias · ":""}${x.f?"multas S/ "+x.f+" · ":""}<b>Total ${soles(x.t)}</b></div>`).join("")||"<p>Sin deudas.</p>"}
+<h4>Copia de seguridad</h4><button onclick="respaldo()">Guardar copia</button><br>Restaurar: <input type="file" accept=".json" onchange="restaura(this)">`}};
+
+/* acciones */
+function cobraCopia(id){if(D.pag[id+"-"+mesSel])return;const p=nuevoPago();if(!p)return;D.pag[id+"-"+mesSel]={...p,v:D.cfg.copia};save();pinta();aviso("Pago registrado. Recibo listo.")}
+function anulaCopia(b,id){doble(b,()=>{delete D.pag[id+"-"+mesSel];save();pinta();aviso("Pago anulado.")})}
+function cobraMulta(i){const x=D.mul.find(y=>y.id===i);if(!x||x.pag||x.monto==null)return;const p=nuevoPago();if(!p)return;x.pag=p;save();pinta();aviso("Multa pagada. Recibo listo.")}
+function anulaMulta(b,i){doble(b,()=>{D.mul.find(y=>y.id===i).pag=null;save();pinta()})}
+function monto(k,v){if(!v)return;D.cfg[k]=+v;const tipo={tar:"Tardanza",fal:"Falta"}[k];let n=0;if(tipo)D.mul.forEach(x=>{if(x.tipo===tipo&&x.monto==null){x.monto=+v;n++}});save();pinta();aviso("Monto guardado."+(n?" Se aplicó a "+n+" multa(s) por definir.":""))}
+function multar(sid,fecha,tipo){D.mul.push({id:D.mul.reduce((m,x)=>Math.max(m,x.id),0)+1,sid,fecha,tipo,monto:D.cfg[tipo==="Falta"?"fal":"tar"],pag:null})}
+function marcar(id){const a=al(id);if(!a)return;const d=hoy();if(!hoyActivo(a))return aviso("Ese estudiante no participa (retirado o aún no ingresa).");const r=D.asi[d]=D.asi[d]||{};
+if(r[a.id])return aviso(madre(a)+" ("+a.n+") ya está: "+r[a.id].e);const n=new Date(),h=dos(n.getHours())+":"+dos(n.getMinutes()),e=h>D.cfg.hora?"Tardanza":"Puntual";r[a.id]={h,e};if(e==="Tardanza")multar(a.id,d,e);save();pinta();aviso(madre(a)+" ("+a.n+") · "+h+" · "+e+(e==="Tardanza"?" · "+soles(D.cfg.tar):""))}
+function cerrar(){const d=hoy(),r=D.asi[d]=D.asi[d]||{};let n=0;vivos().filter(hoyActivo).forEach(a=>{if(!r[a.id]){r[a.id]={h:"",e:"Falta"};multar(a.id,d,"Falta");n++}});save();pinta();aviso(n+" falta(s) registradas.")}
+function borra(b,id){doble(b,()=>{const d=hoy();if(D.mul.some(x=>x.sid===id&&x.fecha===d&&x.pag))return aviso("Primero anula el pago de la multa.");delete D.asi[d][id];D.mul=D.mul.filter(x=>!(x.sid===id&&x.fecha===d));save();pinta()})}
+const nuevoId=()=>D.al.reduce((m,a)=>Math.max(m,a.id),0)+1;
+function guardaEst(){const n=$("en").value.trim();if(!n)return aviso("Escribe el nombre del estudiante.");let a=sel&&al(sel);if(D.al.some(x=>x!==a&&norm(x.n)===norm(n)))return aviso("Ese estudiante ya está en la lista.");if(!a){a={id:nuevoId(),ret:null};D.al.push(a)}Object.assign(a,{n,ap:$("ea").value.trim(),r:$("er").value,tel:$("et").value.replace(/\D/g,""),desde:+$("ed").value});sel=a.id;save();pinta();aviso("Guardado.")}
+function retira(id){al(id).ret=+$("rm").value;save();pinta();aviso("Retirado. Deja de contar desde ese mes.")}
+function salida(){const m=+$("sm").value;if(!(m>0))return aviso("Escribe el monto.");D.sal.push({m,d:$("sd").value.trim(),f:fecha(hoy())});save();pinta()}
+function respaldo(){entrega(new File([JSON.stringify(D)],"respaldo_6E_"+hoy()+".json",{type:"application/json"}))}
+async function restaura(i){try{const d=JSON.parse(await i.files[0].text());if(d.v!==3||!Array.isArray(d.al))throw 0;if(!confirm("Se reemplazarán los datos actuales. ¿Continuar?"))return;D=d;save();pinta();aviso("Copia restaurada.")}catch(e){aviso("Ese archivo no es una copia de esta versión.")}}
+
+/* QR */
+const codigo=(id,p)=>"6E-"+(p?"P-":"")+id;
+function hazQR(t){const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?E[(L[a]+L[b])%255]:0;
+let g=[1];for(let i=0;i<10;i++){const h=[...g,0];g.forEach((c,j)=>h[j+1]^=mul(c,E[i]));g=h}
+let bits="0100"+t.length.toString(2).padStart(8,"0")+[...t].map(c=>c.charCodeAt(0).toString(2).padStart(8,"0")).join("");bits+="0000";while(bits.length%8)bits+="0";const d=bits.match(/.{8}/g).map(x=>parseInt(x,2)).slice(0,16);for(let p=0;d.length<16;p++)d.push(p%2?17:236);
+const rem=[...d,...Array(10).fill(0)];for(let i=0;i<16;i++){const f=rem[i];if(f)g.forEach((c,j)=>rem[i+j]^=mul(c,f))}const all=[...d,...rem.slice(16)];
+const Q=Array.from({length:21},()=>Array(21).fill(null));const set=(r,c,v)=>Q[r][c]=v?1:0;
+[[0,0],[0,14],[14,0]].forEach(([y,x])=>{for(let r=-1;r<8;r++)for(let c=-1;c<8;c++){const R=y+r,C=x+c;if(R<0||C<0||R>20||C>20)continue;set(R,C,r>=0&&r<7&&c>=0&&c<7&&(r===0||r===6||c===0||c===6||(r>1&&r<5&&c>1&&c<5)))}});
+for(let i=8;i<13;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+for(let i=0;i<15;i++){const v=(0x5412>>i)&1;set(i<6?i:i<8?i+1:6+i,8,v);set(8,i<8?20-i:i<9?15-i:14-i,v)}set(13,8,1);
+let k=0,up=true;for(let c=20;c>0;c-=2){if(c===6)c--;for(let i=0;i<21;i++){const r=up?20-i:i;for(const cc of[c,c-1]){if(Q[r][cc]!==null)continue;const v=k<208?(all[k>>3]>>(7-k%8))&1:0;k++;Q[r][cc]=v^((r+cc)%2===0?1:0)}}up=!up}
+return{getModuleCount:()=>21,isDark:(r,c)=>!!Q[r][c]}}
+function verQR(id,p){const a=al(id),q=hazQR(codigo(id,p)),n=q.getModuleCount(),k=Math.floor(560/(n+8)),c=document.createElement("canvas");c.width=600;c.height=720;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,600,720);x.fillStyle="#000";const o=(600-n*k)/2;for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(o+j*k,60+r*k,k,k);x.textAlign="center";x.font="bold 32px sans-serif";x.fillText("QR DE "+(p?"PAGOS":"ASISTENCIA"),300,45);x.font="22px sans-serif";x.fillText(madre(a),300,645,580);x.fillText(a.n,300,685,580);
+const u=c.toDataURL("image/png");$("ovc").innerHTML=`<img alt="Código QR" src="${u}" style="width:100%;max-width:420px"><br><button id="qsh">Enviar o guardar</button>`;$("ov").style.display="block";$("qsh").onclick=()=>entrega(new File([u8(u.split(",")[1])],"QR_"+(p?"pago_":"asistencia_")+id+".png",{type:"image/png"}))}
+function pdfQR(){const l=vivos(),pags=[];l.forEach((a,i)=>{if(i%4===0)pags.push("");let c="";const top=830-(i%4)*205;[1,0].forEach(p=>{const x=p?40:320,q=hazQR(codigo(a.id,p)),n=q.getModuleCount(),k=130/n;c+=texto(x,top-14,"QR DE "+(p?"PAGOS":"ASISTENCIA"),11);for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))c+=`${(x+j*k).toFixed(2)} ${(top-26-(r+1)*k).toFixed(2)} ${k.toFixed(2)} ${k.toFixed(2)} re f\n`;c+=texto(x,top-172,madre(a).slice(0,42),8)+texto(x,top-184,a.n.slice(0,42),8)});pags[pags.length-1]+=c});return pdfDe(pags)}
+function todosQR(){if(!vivos().length)return aviso("No hay estudiantes.");entrega(new File([pdfQR()],"QR_6E_2027.pdf",{type:"application/pdf"}))}
+
+/* cámara */
+let on=false,ult="";
+let det;
+async function lee(src){if(!("BarcodeDetector"in window)){aviso("Este navegador no puede leer QR. Usa Chrome en Android o elige de la lista.");return null}try{det=det||new BarcodeDetector({formats:["qr_code"]});for(const c of await det.detect(src)){const n=c.rawValue.match(/^6E-(P-)?(\d+)$/);if(n&&al(n[2]))return{id:+n[2],p:!!n[1]}}}catch(e){aviso("El lector de QR del celular no está disponible. Elige de la lista.")}return null}
+function usa(x){if(x.p){ver("pago",x.id);const a=al(x.id);aviso("Pago: "+madre(a)+" ("+a.n+")")}else{if(cur!=="asi")ver("asi");marcar(x.id)}}
+async function camara(){const v=$("v");if(on){on=false;v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());v.style.display="none";return}
+try{on=true;v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});if(!on){v.srcObject.getTracks().forEach(t=>t.stop());return}v.style.display="block";await v.play();ult="";(async function f(){if(!on)return;if(v.videoWidth){const x=await lee(v);if(!on)return;if(x&&ult!==x.id+"-"+x.p){ult=x.id+"-"+x.p;usa(x)}}setTimeout(f,300)})()}catch(e){on=false;aviso("No se pudo abrir la cámara. Usa la foto del QR.")}}
+$("foto").onchange=async e=>{try{const i=await createImageBitmap(e.target.files[0]),x=await lee(i);x?usa(x):aviso("No se reconoció el QR.")}catch(z){aviso("No se pudo leer la foto.")}e.target.value=""};
+
+/* subir nómina y padres */
+async function lineasPDF(f){const pdfjsLib=await import("./pdf.min.mjs");pdfjsLib.GlobalWorkerOptions.workerSrc="./pdf.worker.min.mjs";const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,L=[];
+for(let n=1;n<=d.numPages;n++){const it=(await(await d.getPage(n)).getTextContent()).items.filter(i=>i.str.trim()).sort((a,b)=>b.transform[5]-a.transform[5]);let fila=[],y=null;const cierra=()=>{if(fila.length)L.push(fila.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str.trim()).join(" "));fila=[]};it.forEach(i=>{if(y!==null&&Math.abs(i.transform[5]-y)>3)cierra();if(!fila.length)y=i.transform[5];fila.push(i)});cierra()}return L}
+const esSexto=L=>{const t=norm(L.join(" "));return/\bSEXTO\b|\b6 ?(O|TO)? GRADO|\bGRADO 6\b|\b6 E\b/.test(t)&&/SECCION (UNICA )?E\b|GRADO E\b|SEXTO E\b|\b6 (O )?E\b/.test(t)};
+const LETRA="A-Za-zÁÉÍÓÚÑÜáéíóúñü'";
+function nombres(L){const limpia=s=>s.replace(/\s+/g," ").trim();let r=[];const re=new RegExp(`([${LETRA}-]{2,}(?: [${LETRA}-]+){0,4}) ?, ?([${LETRA}-]{2,}(?: [${LETRA}-]+){0,4})`);
+L.forEach(l=>{const m=l.match(re);if(m&&m[1]===m[1].toUpperCase())r.push(limpia(m[1]).toUpperCase()+", "+limpia(m[2].replace(/(\s[HMF])+$/,"")))});
+const conComa=r;{r=[];L.forEach(l=>{if(!/^\s*\d/.test(l))return;const s=limpia(l.replace(/\d[\d\/.-]*/g," ").replace(/\b(DNI|HOMBRE|MUJER|MASCULINO|FEMENINO|DEFINITIVA|MATRICULADO|PERU|SI|NO)\b/g," ").replace(/(^|\s)[HMF](?=\s|$)/g," "));if(s.split(" ").length>=3&&new RegExp(`^[${LETRA} -]+$`).test(s))r.push(s)})}
+if(conComa.length>=r.length)r=conComa;return[...new Map(r.map(n=>[norm(n),n])).values()]}
+let prop=[];
+function panel(h){$("ovc").innerHTML=h;$("ov").style.display="block"}
+async function subeNomina(i){const f=i.files[0];i.value="";if(!f)return;try{const L=await lineasPDF(f);if(!L.length)return aviso("El PDF no tiene texto (parece foto o escaneo).");if(!esSexto(L))return aviso("El PDF no dice sexto grado, sección E. No se cambió nada.");const n=nombres(L);if(!n.length)return aviso("No encontré nombres en el PDF.");
+panel(`<h4>Revisa la nómina (${n.length})</h4><p>Un estudiante por línea. Corrige lo que haga falta.</p><textarea id="tn" rows="16" style="width:96%">${esc(n.join("\n"))}</textarea><p>Cambios desde <select id="nm">${meses(mesDe(hoy()))}</select></p><button onclick="revisa()">Ver cambios</button>`)}catch(e){aviso(e.message||"No se pudo leer el PDF.")}}
+function difiere(){const l=$("tn").value.split("\n").map(s=>s.trim()).filter(Boolean),k=new Map(l.map(n=>[norm(n),n]));const hay=new Set(D.al.map(a=>norm(a.n)));
+return{k,entran:[...k].filter(([x])=>!hay.has(x)).map(x=>x[1]),vuelven:D.al.filter(a=>a.ret!=null&&k.has(norm(a.n))),salen:D.al.filter(a=>a.ret==null&&!k.has(norm(a.n)))}}
+function revisa(){const x=difiere(),m=+$("nm").value,t=$("tn").value;prop=[t,m];const li=l=>l.map(esc).join("<br>")||"ninguno";
+panel(`<h4>Cambios desde ${M[m]}</h4><p><b>Nuevos (${x.entran.length}):</b><br>${li(x.entran)}</p><p><b>Se retiran (${x.salen.length}):</b><br>${li(x.salen.map(a=>a.n))}</p><p><b>Reingresan (${x.vuelven.length}):</b><br>${li(x.vuelven.map(a=>a.n))}</p><p>Si un nombre sale como nuevo y retirado a la vez, cierra y corrígelo.</p><textarea id="tn" hidden>${esc(t)}</textarea><button class="big" onclick="aplica()">Confirmar</button>`)}
+function aplica(){const x=difiere(),m=prop[1];x.salen.forEach(a=>a.ret=m);x.vuelven.forEach(a=>{a.ret=null;a.desde=m});x.entran.forEach(n=>D.al.push({id:nuevoId(),n,ap:"",r:"Madre",tel:"",desde:m,ret:null}));save();ver("est");aviso("Nómina actualizada. Nuevos: "+x.entran.length+", retirados: "+x.salen.length+".")}
+const celular=s=>(String(s==null?"":s).replace(/(\d)[ -](?=\d)/g,"$1").match(/(?<!\d)9\d{8}(?!\d)/)||[""])[0];
+const contiene=(fila,n)=>{const w=new Set(norm(fila).split(" "));return norm(n).split(" ").every(p=>w.has(p))};
+function padresFilas(F){let h=-1;F.slice(0,10).forEach((r,i)=>{if(/NOMBRE|CELULAR|TELEFONO/.test(norm(r.join(" "))))h=i});if(h<0)return[];
+const cab=F.slice(0,h+1).map(r=>{let u="";return Array.from({length:Math.max(...F.map(f=>f.length))},(_,c)=>{if(r[c])u=r[c];return u})});
+const et=cab[0].map((_,c)=>norm(cab.map(r=>r[c]).join(" ")));const col=(a,b)=>et.findIndex(e=>a.test(e)&&b.test(e));
+const NOM=/NOMBRE|APELLIDO/,CEL=/CELULAR|TELEFONO/;const cm=col(/\bMADRE\b/,NOM),tm=col(/\bMADRE\b/,CEL),cp=col(/\bPADRE\b/,NOM),tp=col(/\bPADRE\b/,CEL);
+let ca=et.findIndex(e=>/APODERADO/.test(e)),ta=et.findIndex(e=>CEL.test(e)&&!/\b(MADRE|PADRE)\b/.test(e));
+return F.slice(h+1).map(r=>{const v=c=>c<0?"":String(r[c]||"").trim();let ap=v(cm),rel="Madre",tel=celular(v(tm));if(!ap&&v(cp)){ap=v(cp);rel="Padre"}if(!ap&&v(ca)){ap=v(ca);rel="Apoderado"}if(!tel)tel=celular(v(tp))||celular(v(ta));return{texto:r.join(" "),ap,rel,tel}})}
+async function abreZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),o={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("El archivo no es un Excel .xlsx.");let p=v.getUint32(e+16,true);
+for(let n=v.getUint16(e+10,true);n>0;n--){const met=v.getUint16(p+10,true),tam=v.getUint32(p+20,true),ln=v.getUint16(p+28,true),h=v.getUint32(p+42,true),nom=new TextDecoder().decode(u.subarray(p+46,p+46+ln)),ini=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true);o[nom]={met,datos:u.subarray(ini,ini+tam)};p+=46+ln+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+return async nom=>{const x=o[nom];if(!x)return"";return new Response(x.met?new Blob([x.datos]).stream().pipeThrough(new DecompressionStream("deflate-raw")):x.datos).text()}}
+async function leeXlsx(f){const lee1=await abreZip(await f.arrayBuffer()),xml=t=>new DOMParser().parseFromString(t,"application/xml"),tg=(n,t)=>[...n.getElementsByTagNameNS("*",t)];
+const ss=tg(xml(await lee1("xl/sharedStrings.xml")||"<a/>"),"si").map(si=>tg(si,"t").map(t=>t.textContent).join(""));const F=[];
+tg(xml(await lee1("xl/worksheets/sheet1.xml")),"row").forEach(row=>{const out=[];tg(row,"c").forEach(c=>{let col=0;for(const ch of c.getAttribute("r").replace(/\d/g,""))col=col*26+ch.charCodeAt(0)-64;const t=c.getAttribute("t"),val=tg(c,"v")[0]?.textContent||"";out[col-1]=t==="s"?ss[+val]:t==="inlineStr"?tg(c,"t").map(x=>x.textContent).join(""):val});F.push(Array.from(out,x=>x||""))});
+if(!F.length)throw new Error("No encontré datos en la primera hoja.");return F}
+async function subePadres(i){const f=i.files[0];i.value="";if(!f)return;try{let F;if(/\.pdf$/i.test(f.name))F=(await lineasPDF(f)).map(l=>({texto:l,ap:"",rel:"",tel:celular(l)}));else F=padresFilas(/\.csv$/i.test(f.name)?(await f.text()).split(/\r?\n/).map(l=>l.split(l.includes(";")?";":",")):await leeXlsx(f))
+const l=vivos().map(a=>{const c=F.filter(x=>contiene(x.texto,a.n));const x=c.length===1?c[0]:null;return[a.n,x&&x.ap||a.ap,x&&x.tel||a.tel,x&&x.rel||a.r,!!x]});
+prop=l;panel(`<h4>Revisa padres y celulares</h4><p>Encontrados: ${l.filter(x=>x[4]).length} de ${l.length}. Cada línea: estudiante ; apoderado ; celular</p><textarea id="tp" rows="18" style="width:96%">${esc(l.map(x=>x.slice(0,3).join(" ; ")).join("\n"))}</textarea><button class="big" onclick="aplicaPadres()">Guardar</button>`)}catch(e){aviso(e.message||"No se pudo leer el archivo.")}}
+function aplicaPadres(){let n=0;$("tp").value.split("\n").forEach(l=>{const[e,ap,t]=l.split(";").map(s=>(s||"").trim()),a=D.al.find(x=>norm(x.n)===norm(e));if(!a)return;const o=prop.find(x=>norm(x[0])===norm(e));if(ap){a.ap=ap;if(o)a.r=o[3]}if(celular(t))a.tel=celular(t);n++});save();ver("est");aviso("Datos guardados de "+n+" estudiantes.")}
+
+let pr;addEventListener("beforeinstallprompt",e=>{e.preventDefault();pr=e;$("inst").style.display=""});$("inst").onclick=()=>pr&&pr.prompt();
+const ARCH=["index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","pdf.min.mjs","pdf.worker.min.mjs"];
+async function estadoOff(){try{const c=await caches.open("aula6e-v4");for(const a of ARCH)if(!await c.match(a,{ignoreSearch:true}))throw 0;$("off").textContent="✔ Lista para usar sin internet"}catch(e){$("off").textContent="⚠ Aún no está lista sin internet. Ábrela una vez con internet."}}
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(estadoOff).catch(estadoOff);navigator.storage?.persist?.()}else estadoOff();
+ver("home");
+</script></body></html>
