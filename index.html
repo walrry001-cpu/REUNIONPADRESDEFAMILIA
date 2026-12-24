@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aula 6.° E 2027</title>
-<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" href="icon-192.png?v=3"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"><meta name="theme-color" content="#1d4ed8">
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="manifest" href="manifest.webmanifest?v=4"><link rel="icon" href="icon-192.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"><meta name="theme-color" content="#1d4ed8">
 <style>
 :root{--f:#fff;--t:#111;--b:#bbb;color-scheme:light}@media(prefers-color-scheme:dark){:root{--f:#171717;--t:#eee;--b:#555;color-scheme:dark}}
 body{font:15px system-ui,sans-serif;background:var(--f);color:var(--t);margin:8px}
@@ -14,7 +10,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid 
 .r{border:2px solid var(--t);border-radius:8px;padding:10px;margin:8px 0}#msg{font-weight:bold;padding:6px}video{width:100%;max-width:360px;display:none}
 #ov{display:none;position:fixed;inset:0;background:var(--f);overflow:auto;padding:8px;z-index:9}
 </style></head><body>
-<h3>I.E. 82019 · 6.° E · 2027</h3><button id="ini" onclick="ver('home')">🏠 Inicio</button><button id="inst" style="display:none">⬇ Instalar app</button>
+<h3>I.E. 82019 · 6.° E · 2027 <small>v4</small></h3><div id="off">⏳ Preparando para usar sin internet…</div><button id="ini" onclick="ver('home')">🏠 Inicio</button><button id="inst" style="display:none">⬇ Instalar app</button>
 <nav id="nav"></nav><div id="msg" aria-live="polite"></div>
 <div id="esc"><button onclick="camara()">Cámara QR</button> <label>o foto del QR <input id="foto" type="file" accept="image/*" capture="environment"></label><video id="v" playsinline></video></div>
 <main id="m"></main><div id="ov"><button onclick="$('ov').style.display='none'">Cerrar</button><div id="ovc"></div></div>
@@ -60,7 +56,7 @@ o[1]=`<</Type/Pages/Kids[${k.join(" ")}]/Count ${k.length}>>`;let p="%PDF-1.4\n"
 const texto=(x,y,t,s)=>`BT /F1 ${s} Tf ${x} ${y} Td (${tx(t)}) Tj ET\n`;
 async function entrega(file){if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();aviso("Archivo descargado: "+file.name)}
 const comparte=(L,nom)=>entrega(new File([pdfDe([L.map((l,i)=>texto(50,780-i*24,l,i?12:14)).join("")])],nom+".pdf",{type:"application/pdf"}));
-function wa(id,L){const a=al(id);let t=String(a.tel||"").replace(/\D/g,"");if(t.length!==9){t=(prompt("Celular de "+madre(a)+" (9 dígitos)")||"").replace(/\D/g,"");if(t.length!==9)return aviso("Falta el número de celular.");a.tel=t;save()}location.href="https://wa.me/51"+t+"?text="+encodeURIComponent(L.join("\n"))}
+function wa(id,L){const a=al(id);let t=String(a.tel||"").replace(/\D/g,"");if(t.length!==9){t=(prompt("Celular de "+madre(a)+" (9 dígitos)")||"").replace(/\D/g,"");if(t.length!==9)return aviso("Falta el número de celular.");a.tel=t;save()}location.href="whatsapp://send?phone=51"+t+"&text="+encodeURIComponent(L.join("\n"))}
 
 /* recibos y avisos */
 let docs={};
@@ -92,7 +88,7 @@ cob:()=>`<p>${mesCtl()} · Copias S/ ${D.cfg.copia}</p><table><tr><th>Madre / es
 asi:()=>{const d=hoy(),r=D.asi[d]||{};return`${elegir().replace('pinta()','marcar(this.value)')}<p><button onclick="doble(this,cerrar)">Cerrar día: marcar faltas</button></p><p><b>${fecha(d)}</b> · entrada ${esc(D.cfg.hora)}</p><table><tr><th>Madre / estudiante</th><th>Registro</th></tr>${vivos().map(a=>{const x=r[a.id];let h=`<button onclick="marcar(${a.id})">Marcar</button>`;if(x){const mu=D.mul.find(y=>y.sid===a.id&&y.fecha===d);const L=[CAB,"INFORME DE ASISTENCIA",a.r+": "+madre(a),"Estudiante: "+a.n,"Fecha: "+fecha(d),"Hora: "+(x.h||"sin registro"),"Estado: "+x.e.toUpperCase(),...(mu?["Multa: "+soles(mu.monto)]:[])];h=`<b>${x.e}</b> ${x.h||""}${mu?"<br>"+soles(mu.monto):""}<br>${doc("a"+a.id,a.id,L,"asistencia_"+a.id+"_"+d)}<button onclick="borra(this,${a.id})">Borrar</button>`}return`<tr><td>${quien(a)}<br><button onclick="verQR(${a.id},0)">QR de asistencia</button></td><td>${h}</td></tr>`}).join("")}</table>`},
 mul:()=>{const ids=orden(D.al).filter(a=>D.mul.some(x=>x.sid===a.id));return formaPago()+(ids.map(a=>`<p>${quien(a)}</p>${D.mul.filter(x=>x.sid===a.id).map(filaMulta).join("")}`).join("")||"<p>Sin multas.</p>")},
 mon:()=>{const s=(k,t,a,b)=>`<p>${t}<br><select onchange="monto('${k}',this.value)">${D.cfg[k]==null?'<option value="">por definir</option>':""}${opc(rango(a,b),D.cfg[k])}</select></p>`;return s("copia","Aportación por copias",10,20)+s("tar","Multa por tardanza",10,30)+s("fal","Multa por falta",10,30)+`<p>Hora de entrada<br><input type="time" value="${D.cfg.hora}" onchange="if(this.value){D.cfg.hora=this.value;save()}"></p><p>Los montos ya asignados o pagados no cambian.</p>`},
-est:()=>{const a=sel&&al(sel);return`<div class="r"><b>Subir nómina (PDF)</b><br><input type="file" accept=".pdf" onchange="subeNomina(this)"><br><b>Subir padres de familia (Excel o PDF)</b><br><input type="file" accept=".xlsx,.xls,.csv,.pdf" onchange="subePadres(this)"></div>
+est:()=>{const a=sel&&al(sel);return`<div class="r"><b>Subir nómina (PDF)</b><br><input type="file" accept=".pdf" onchange="subeNomina(this)"><br><b>Subir padres de familia (Excel o PDF)</b><br><input type="file" accept=".xlsx,.csv,.pdf" onchange="subePadres(this)"></div>
 <select style="width:100%" onchange="sel=this.value;pinta()"><option value="">➕ Estudiante nuevo</option>${opc(orden(D.al).map(x=>[x.id,x.n+(x.ret!=null?" (retirado)":"")]),sel)}</select>
 <div class="r"><input id="en" placeholder="APELLIDOS, Nombres" value="${esc(a?a.n:"")}" style="width:95%"><input id="ea" placeholder="Nombre de la madre o apoderado" value="${esc(a?a.ap:"")}" style="width:95%"><select id="er">${opc([["Madre","Madre"],["Padre","Padre"],["Apoderado","Apoderado"]],a?a.r:"Madre")}</select> <input id="et" type="tel" placeholder="Celular" value="${esc(a?a.tel:"")}"><br>Ingresa en <select id="ed">${meses(a?a.desde:mesSel)}</select> <button onclick="guardaEst()">Guardar</button>
 ${a?a.ret==null?`<br>Retirar desde <select id="rm">${meses(mesDe(hoy()))}</select><button onclick="doble(this,()=>retira(${a.id}))">Retirar</button>`:`<br>Retirado desde ${M[a.ret]} <button onclick="al(${a.id}).ret=null;save();pinta()">Reingresar</button>`:""}</div>
@@ -125,22 +121,32 @@ async function restaura(i){try{const d=JSON.parse(await i.files[0].text());if(d.
 
 /* QR */
 const codigo=(id,p)=>"6E-"+(p?"P-":"")+id;
-function hazQR(t){const q=qrcode(0,"M");q.addData(t);q.make();return q}
-function verQR(id,p){if(!window.qrcode)return aviso("Se necesita internet para crear el QR.");const a=al(id),q=hazQR(codigo(id,p)),n=q.getModuleCount(),k=Math.floor(560/(n+8)),c=document.createElement("canvas");c.width=600;c.height=720;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,600,720);x.fillStyle="#000";const o=(600-n*k)/2;for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(o+j*k,60+r*k,k,k);x.textAlign="center";x.font="bold 32px sans-serif";x.fillText("QR DE "+(p?"PAGOS":"ASISTENCIA"),300,45);x.font="22px sans-serif";x.fillText(madre(a),300,645,580);x.fillText(a.n,300,685,580);
+function hazQR(t){const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=285}const mul=(a,b)=>a&&b?E[(L[a]+L[b])%255]:0;
+let g=[1];for(let i=0;i<10;i++){const h=[...g,0];g.forEach((c,j)=>h[j+1]^=mul(c,E[i]));g=h}
+let bits="0100"+t.length.toString(2).padStart(8,"0")+[...t].map(c=>c.charCodeAt(0).toString(2).padStart(8,"0")).join("");bits+="0000";while(bits.length%8)bits+="0";const d=bits.match(/.{8}/g).map(x=>parseInt(x,2)).slice(0,16);for(let p=0;d.length<16;p++)d.push(p%2?17:236);
+const rem=[...d,...Array(10).fill(0)];for(let i=0;i<16;i++){const f=rem[i];if(f)g.forEach((c,j)=>rem[i+j]^=mul(c,f))}const all=[...d,...rem.slice(16)];
+const Q=Array.from({length:21},()=>Array(21).fill(null));const set=(r,c,v)=>Q[r][c]=v?1:0;
+[[0,0],[0,14],[14,0]].forEach(([y,x])=>{for(let r=-1;r<8;r++)for(let c=-1;c<8;c++){const R=y+r,C=x+c;if(R<0||C<0||R>20||C>20)continue;set(R,C,r>=0&&r<7&&c>=0&&c<7&&(r===0||r===6||c===0||c===6||(r>1&&r<5&&c>1&&c<5)))}});
+for(let i=8;i<13;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+for(let i=0;i<15;i++){const v=(0x5412>>i)&1;set(i<6?i:i<8?i+1:6+i,8,v);set(8,i<8?20-i:i<9?15-i:14-i,v)}set(13,8,1);
+let k=0,up=true;for(let c=20;c>0;c-=2){if(c===6)c--;for(let i=0;i<21;i++){const r=up?20-i:i;for(const cc of[c,c-1]){if(Q[r][cc]!==null)continue;const v=k<208?(all[k>>3]>>(7-k%8))&1:0;k++;Q[r][cc]=v^((r+cc)%2===0?1:0)}}up=!up}
+return{getModuleCount:()=>21,isDark:(r,c)=>!!Q[r][c]}}
+function verQR(id,p){const a=al(id),q=hazQR(codigo(id,p)),n=q.getModuleCount(),k=Math.floor(560/(n+8)),c=document.createElement("canvas");c.width=600;c.height=720;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,600,720);x.fillStyle="#000";const o=(600-n*k)/2;for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(o+j*k,60+r*k,k,k);x.textAlign="center";x.font="bold 32px sans-serif";x.fillText("QR DE "+(p?"PAGOS":"ASISTENCIA"),300,45);x.font="22px sans-serif";x.fillText(madre(a),300,645,580);x.fillText(a.n,300,685,580);
 const u=c.toDataURL("image/png");$("ovc").innerHTML=`<img alt="Código QR" src="${u}" style="width:100%;max-width:420px"><br><button id="qsh">Enviar o guardar</button>`;$("ov").style.display="block";$("qsh").onclick=()=>entrega(new File([u8(u.split(",")[1])],"QR_"+(p?"pago_":"asistencia_")+id+".png",{type:"image/png"}))}
 function pdfQR(){const l=vivos(),pags=[];l.forEach((a,i)=>{if(i%4===0)pags.push("");let c="";const top=830-(i%4)*205;[1,0].forEach(p=>{const x=p?40:320,q=hazQR(codigo(a.id,p)),n=q.getModuleCount(),k=130/n;c+=texto(x,top-14,"QR DE "+(p?"PAGOS":"ASISTENCIA"),11);for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))c+=`${(x+j*k).toFixed(2)} ${(top-26-(r+1)*k).toFixed(2)} ${k.toFixed(2)} ${k.toFixed(2)} re f\n`;c+=texto(x,top-172,madre(a).slice(0,42),8)+texto(x,top-184,a.n.slice(0,42),8)});pags[pags.length-1]+=c});return pdfDe(pags)}
-function todosQR(){if(!window.qrcode)return aviso("Se necesita internet para crear los QR.");if(!vivos().length)return aviso("No hay estudiantes.");entrega(new File([pdfQR()],"QR_6E_2027.pdf",{type:"application/pdf"}))}
+function todosQR(){if(!vivos().length)return aviso("No hay estudiantes.");entrega(new File([pdfQR()],"QR_6E_2027.pdf",{type:"application/pdf"}))}
 
 /* cámara */
 let on=false,ult="";
-function lee(s,w,h){if(!window.jsQR){aviso("Se necesita internet para leer el QR.");return null}const c=document.createElement("canvas"),k=Math.min(1,900/Math.max(w,h));c.width=w*k;c.height=h*k;const x=c.getContext("2d");x.drawImage(s,0,0,c.width,c.height);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height),n=r&&r.data.match(/^6E-(P-)?(\d+)$/);return n&&al(n[2])?{id:+n[2],p:!!n[1]}:null}
+let det;
+async function lee(src){if(!("BarcodeDetector"in window)){aviso("Este navegador no puede leer QR. Usa Chrome en Android o elige de la lista.");return null}try{det=det||new BarcodeDetector({formats:["qr_code"]});for(const c of await det.detect(src)){const n=c.rawValue.match(/^6E-(P-)?(\d+)$/);if(n&&al(n[2]))return{id:+n[2],p:!!n[1]}}}catch(e){aviso("El lector de QR del celular no está disponible. Elige de la lista.")}return null}
 function usa(x){if(x.p){ver("pago",x.id);const a=al(x.id);aviso("Pago: "+madre(a)+" ("+a.n+")")}else{if(cur!=="asi")ver("asi");marcar(x.id)}}
 async function camara(){const v=$("v");if(on){on=false;v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());v.style.display="none";return}
-try{on=true;v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});if(!on){v.srcObject.getTracks().forEach(t=>t.stop());return}v.style.display="block";await v.play();ult="";(function f(){if(!on)return;if(v.videoWidth){const x=lee(v,v.videoWidth,v.videoHeight);if(x&&ult!==x.id+"-"+x.p){ult=x.id+"-"+x.p;usa(x)}}setTimeout(f,300)})()}catch(e){on=false;aviso("No se pudo abrir la cámara. Usa la foto del QR.")}}
-$("foto").onchange=async e=>{try{const i=await createImageBitmap(e.target.files[0]),x=lee(i,i.width,i.height);x?usa(x):aviso("No se reconoció el QR.")}catch(z){aviso("No se pudo leer la foto.")}e.target.value=""};
+try{on=true;v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});if(!on){v.srcObject.getTracks().forEach(t=>t.stop());return}v.style.display="block";await v.play();ult="";(async function f(){if(!on)return;if(v.videoWidth){const x=await lee(v);if(!on)return;if(x&&ult!==x.id+"-"+x.p){ult=x.id+"-"+x.p;usa(x)}}setTimeout(f,300)})()}catch(e){on=false;aviso("No se pudo abrir la cámara. Usa la foto del QR.")}}
+$("foto").onchange=async e=>{try{const i=await createImageBitmap(e.target.files[0]),x=await lee(i);x?usa(x):aviso("No se reconoció el QR.")}catch(z){aviso("No se pudo leer la foto.")}e.target.value=""};
 
 /* subir nómina y padres */
-async function lineasPDF(f){if(!window.pdfjsLib)throw new Error("Se necesita internet para leer PDF.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,L=[];
+async function lineasPDF(f){const pdfjsLib=await import("./pdf.min.mjs");pdfjsLib.GlobalWorkerOptions.workerSrc="./pdf.worker.min.mjs";const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,L=[];
 for(let n=1;n<=d.numPages;n++){const it=(await(await d.getPage(n)).getTextContent()).items.filter(i=>i.str.trim()).sort((a,b)=>b.transform[5]-a.transform[5]);let fila=[],y=null;const cierra=()=>{if(fila.length)L.push(fila.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str.trim()).join(" "));fila=[]};it.forEach(i=>{if(y!==null&&Math.abs(i.transform[5]-y)>3)cierra();if(!fila.length)y=i.transform[5];fila.push(i)});cierra()}return L}
 const esSexto=L=>{const t=norm(L.join(" "));return/\bSEXTO\b|\b6 ?(O|TO)? GRADO|\bGRADO 6\b|\b6 E\b/.test(t)&&/SECCION (UNICA )?E\b|GRADO E\b|SEXTO E\b|\b6 (O )?E\b/.test(t)};
 const LETRA="A-Za-zÁÉÍÓÚÑÜáéíóúñü'";
@@ -165,12 +171,21 @@ const et=cab[0].map((_,c)=>norm(cab.map(r=>r[c]).join(" ")));const col=(a,b)=>et
 const NOM=/NOMBRE|APELLIDO/,CEL=/CELULAR|TELEFONO/;const cm=col(/\bMADRE\b/,NOM),tm=col(/\bMADRE\b/,CEL),cp=col(/\bPADRE\b/,NOM),tp=col(/\bPADRE\b/,CEL);
 let ca=et.findIndex(e=>/APODERADO/.test(e)),ta=et.findIndex(e=>CEL.test(e)&&!/\b(MADRE|PADRE)\b/.test(e));
 return F.slice(h+1).map(r=>{const v=c=>c<0?"":String(r[c]||"").trim();let ap=v(cm),rel="Madre",tel=celular(v(tm));if(!ap&&v(cp)){ap=v(cp);rel="Padre"}if(!ap&&v(ca)){ap=v(ca);rel="Apoderado"}if(!tel)tel=celular(v(tp))||celular(v(ta));return{texto:r.join(" "),ap,rel,tel}})}
-async function subePadres(i){const f=i.files[0];i.value="";if(!f)return;try{let F;if(/\.pdf$/i.test(f.name))F=(await lineasPDF(f)).map(l=>({texto:l,ap:"",rel:"",tel:celular(l)}));else{if(!window.XLSX)throw new Error("Se necesita internet para leer Excel.");const w=XLSX.read(await f.arrayBuffer());F=padresFilas(XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:"",raw:false}))}
+async function abreZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),o={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("El archivo no es un Excel .xlsx.");let p=v.getUint32(e+16,true);
+for(let n=v.getUint16(e+10,true);n>0;n--){const met=v.getUint16(p+10,true),tam=v.getUint32(p+20,true),ln=v.getUint16(p+28,true),h=v.getUint32(p+42,true),nom=new TextDecoder().decode(u.subarray(p+46,p+46+ln)),ini=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true);o[nom]={met,datos:u.subarray(ini,ini+tam)};p+=46+ln+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+return async nom=>{const x=o[nom];if(!x)return"";return new Response(x.met?new Blob([x.datos]).stream().pipeThrough(new DecompressionStream("deflate-raw")):x.datos).text()}}
+async function leeXlsx(f){const lee1=await abreZip(await f.arrayBuffer()),xml=t=>new DOMParser().parseFromString(t,"application/xml"),tg=(n,t)=>[...n.getElementsByTagNameNS("*",t)];
+const ss=tg(xml(await lee1("xl/sharedStrings.xml")||"<a/>"),"si").map(si=>tg(si,"t").map(t=>t.textContent).join(""));const F=[];
+tg(xml(await lee1("xl/worksheets/sheet1.xml")),"row").forEach(row=>{const out=[];tg(row,"c").forEach(c=>{let col=0;for(const ch of c.getAttribute("r").replace(/\d/g,""))col=col*26+ch.charCodeAt(0)-64;const t=c.getAttribute("t"),val=tg(c,"v")[0]?.textContent||"";out[col-1]=t==="s"?ss[+val]:t==="inlineStr"?tg(c,"t").map(x=>x.textContent).join(""):val});F.push(Array.from(out,x=>x||""))});
+if(!F.length)throw new Error("No encontré datos en la primera hoja.");return F}
+async function subePadres(i){const f=i.files[0];i.value="";if(!f)return;try{let F;if(/\.pdf$/i.test(f.name))F=(await lineasPDF(f)).map(l=>({texto:l,ap:"",rel:"",tel:celular(l)}));else F=padresFilas(/\.csv$/i.test(f.name)?(await f.text()).split(/\r?\n/).map(l=>l.split(l.includes(";")?";":",")):await leeXlsx(f))
 const l=vivos().map(a=>{const c=F.filter(x=>contiene(x.texto,a.n));const x=c.length===1?c[0]:null;return[a.n,x&&x.ap||a.ap,x&&x.tel||a.tel,x&&x.rel||a.r,!!x]});
 prop=l;panel(`<h4>Revisa padres y celulares</h4><p>Encontrados: ${l.filter(x=>x[4]).length} de ${l.length}. Cada línea: estudiante ; apoderado ; celular</p><textarea id="tp" rows="18" style="width:96%">${esc(l.map(x=>x.slice(0,3).join(" ; ")).join("\n"))}</textarea><button class="big" onclick="aplicaPadres()">Guardar</button>`)}catch(e){aviso(e.message||"No se pudo leer el archivo.")}}
 function aplicaPadres(){let n=0;$("tp").value.split("\n").forEach(l=>{const[e,ap,t]=l.split(";").map(s=>(s||"").trim()),a=D.al.find(x=>norm(x.n)===norm(e));if(!a)return;const o=prop.find(x=>norm(x[0])===norm(e));if(ap){a.ap=ap;if(o)a.r=o[3]}if(celular(t))a.tel=celular(t);n++});save();ver("est");aviso("Datos guardados de "+n+" estudiantes.")}
 
 let pr;addEventListener("beforeinstallprompt",e=>{e.preventDefault();pr=e;$("inst").style.display=""});$("inst").onclick=()=>pr&&pr.prompt();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+const ARCH=["index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","pdf.min.mjs","pdf.worker.min.mjs"];
+async function estadoOff(){try{const c=await caches.open("aula6e-v4");for(const a of ARCH)if(!await c.match(a,{ignoreSearch:true}))throw 0;$("off").textContent="✔ Lista para usar sin internet"}catch(e){$("off").textContent="⚠ Aún no está lista sin internet. Ábrela una vez con internet."}}
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready).then(estadoOff).catch(estadoOff);navigator.storage?.persist?.()}else estadoOff();
 ver("home");
 </script></body></html>
